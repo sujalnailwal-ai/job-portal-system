@@ -5,52 +5,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="ac858240-641a-4ca0-85c0-40902a275c28" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/.idea/compiler.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/encodings.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/jarRepositories.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/cloud/pom.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common-lib/pom.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common-lib/src/main/java/com/example/domain/UserRole.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common-lib/src/main/java/com/example/domain/UserStatus.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common-lib/src/main/java/com/example/dto/response/UserResponse.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common-lib/target/classes/com/example/domain/UserRole.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common-lib/target/classes/com/example/domain/UserStatus.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common-lib/target/classes/com/example/dto/response/UserResponse.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common-lib/target/job-portal-common-0.0.1-SNAPSHOT.jar" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common-lib/target/maven-archiver/pom.properties" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common-lib/target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/common-lib/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/services/job-portal-user-service/.gitattributes" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/services/job-portal-user-service/.gitignore" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/services/job-portal-user-service/.mvn/wrapper/maven-wrapper.properties" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/services/job-portal-user-service/mvnw" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/services/job-portal-user-service/mvnw.cmd" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/services/job-portal-user-service/pom.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/services/job-portal-user-service/src/main/java/com/example/JobPortalUserServiceApplication.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/services/job-portal-user-service/src/main/java/com/example/config/SecurityConfig.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/services/job-portal-user-service/src/main/java/com/example/controller/AuthController.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/services/job-portal-user-service/src/main/java/com/example/controller/HomeController.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/services/job-portal-user-service/src/main/java/com/example/mapper/UserMapper.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/services/job-portal-user-service/src/main/java/com/example/model/User.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/services/job-portal-user-service/src/main/java/com/example/payload/AuthResponse.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/services/job-portal-user-service/src/main/java/com/example/payload/LoginRequest.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/services/job-portal-user-service/src/main/java/com/example/payload/SignupRequest.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/services/job-portal-user-service/src/main/java/com/example/payload/UpdateUserRequest.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/services/job-portal-user-service/src/main/java/com/example/repository/UserRepository.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/services/job-portal-user-service/src/main/java/com/example/security/CustomUserDetailsService.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/services/job-portal-user-service/src/main/java/com/example/security/JwtConstant.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/services/job-portal-user-service/src/main/java/com/example/security/JwtProvider.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/services/job-portal-user-service/src/main/java/com/example/service/AuthService.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/services/job-portal-user-service/src/main/java/com/example/service/UserService.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/services/job-portal-user-service/src/main/java/com/example/service/impl/AuthServiceImpl.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/services/job-portal-user-service/src/main/java/com/example/service/impl/UserServiceImpl.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/services/job-portal-user-service/src/main/resources/application.yaml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/services/job-portal-user-service/src/test/java/com/example/JobPortalUserServiceApplicationTests.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/services/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -71,61 +26,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0" />
-      <entry key="S2" value="1.0000000000000009" />
-      <entry key="S5" value="1.0000033718835268" />
-      <entry key="S10" value="1.0067461495332455" />
-      <entry key="S30" value="2.2909757458822324" />
-      <entry key="S60" value="5.97823944221621" />
-      <entry key="M2" value="11.584143699779677" />
-      <entry key="M5" value="24.957286138128758" />
-      <entry key="M10" value="43.55987463953049" />
-      <entry key="M15" value="58.783034057266036" />
-      <entry key="M30" value="99.20589385646282" />
-      <entry key="H1" value="188.21278691621285" />
-      <entry key="H2" value="361.831734654463" />
-      <entry key="H4" value="569.2144446622839" />
-      <entry key="D1" value="884.4416544303036" />
-      <entry key="W1" value="958.865319206094" />
+      <entry key="MS100" value="1.000000035888344" />
+      <entry key="MS500" value="1.0846803335741524" />
+      <entry key="S2" value="3.265397902303886" />
+      <entry key="S5" value="6.308327753637865" />
+      <entry key="S10" value="8.235650801766276" />
+      <entry key="S30" value="10.301517503140971" />
+      <entry key="S60" value="14.746802870967754" />
+      <entry key="M2" value="29.9903839132753" />
+      <entry key="M5" value="71.93991866643528" />
+      <entry key="M10" value="114.48798865942318" />
+      <entry key="M15" value="142.02459669197472" />
+      <entry key="M30" value="198.26496525026792" />
+      <entry key="H1" value="295.3761917347105" />
+      <entry key="H2" value="473.587344881518" />
+      <entry key="H4" value="687.5969366703234" />
+      <entry key="D1" value="1017.5137709802669" />
+      <entry key="W1" value="1096.1051398138281" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
-      <entry key="MS500" value="5.623650915779352E-285" />
-      <entry key="S2" value="8.659734728377269E-72" />
-      <entry key="S5" value="3.7583899279893023E-29" />
-      <entry key="S10" value="6.13073180717752E-15" />
-      <entry key="S30" value="1.9491064362315594E-5" />
-      <entry key="S60" value="0.007524423625762638" />
-      <entry key="M2" value="0.2830304255784496" />
-      <entry key="M5" value="3.458606414094829" />
-      <entry key="M10" value="10.501059416404114" />
-      <entry key="M15" value="19.5419136824557" />
-      <entry key="M30" value="53.13540471528876" />
-      <entry key="H1" value="119.98954132415618" />
-      <entry key="H2" value="211.30062419866877" />
-      <entry key="H4" value="296.4341427402834" />
-      <entry key="D1" value="406.02206255255265" />
-      <entry key="W1" value="429.8548765071156" />
+      <entry key="MS500" value="1.55504173317158E-98" />
+      <entry key="S2" value="3.5313072999938794E-25" />
+      <entry key="S5" value="1.6564342617326036E-10" />
+      <entry key="S10" value="1.2870253544149504E-5" />
+      <entry key="S30" value="0.023451445551458748" />
+      <entry key="S60" value="0.15716155385364416" />
+      <entry key="M2" value="0.4620426536562051" />
+      <entry key="M5" value="1.8055886280599123" />
+      <entry key="M10" value="6.411358030317715" />
+      <entry key="M15" value="13.500219238179163" />
+      <entry key="M30" value="43.27945220463069" />
+      <entry key="H1" value="107.93279707776175" />
+      <entry key="H2" value="200.58891511360386" />
+      <entry key="H4" value="289.39240200294086" />
+      <entry key="D1" value="405.93328892594957" />
+      <entry key="W1" value="431.53831151169175" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.04903650611854692" />
-      <entry key="MS500" value="0.5471468506303697" />
-      <entry key="S2" value="0.8600545067752511" />
-      <entry key="S5" value="0.9414818297699356" />
-      <entry key="S10" value="0.9770380233236249" />
-      <entry key="S30" value="2.2806101490039463" />
-      <entry key="S60" value="5.979748209469395" />
-      <entry key="M2" value="11.857935648253681" />
-      <entry key="M5" value="28.378854422099387" />
-      <entry key="M10" value="54.00640763491958" />
-      <entry key="M15" value="78.26196454719243" />
-      <entry key="M30" value="152.2629192436739" />
-      <entry key="H1" value="308.1156819996228" />
-      <entry key="H2" value="573.0558148648071" />
-      <entry key="H4" value="865.5945813909676" />
-      <entry key="D1" value="1290.4513034514255" />
-      <entry key="W1" value="1388.7183157368513" />
+      <entry key="MS100" value="0.9592641533472188" />
+      <entry key="MS500" value="1.0703099756448908" />
+      <entry key="S2" value="3.207660918487325" />
+      <entry key="S5" value="6.259956308560727" />
+      <entry key="S10" value="8.20446603935437" />
+      <entry key="S30" value="10.311467907609345" />
+      <entry key="S60" value="14.893413392261657" />
+      <entry key="M2" value="30.442637554252975" />
+      <entry key="M5" value="73.72993776523694" />
+      <entry key="M10" value="120.8686301575397" />
+      <entry key="M15" value="155.48289488164775" />
+      <entry key="M30" value="241.4812505027647" />
+      <entry key="H1" value="403.23138304255735" />
+      <entry key="H2" value="674.1037721698422" />
+      <entry key="H4" value="976.9367072431928" />
+      <entry key="D1" value="1423.434665027365" />
+      <entry key="W1" value="1527.641566281375" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
