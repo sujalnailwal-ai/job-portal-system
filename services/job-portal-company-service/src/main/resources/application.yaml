@@ -1,0 +1,24 @@
+
+server:
+  port: 5002
+
+
+spring:
+  datasource:
+    url:
+    username:
+    password:
+  application:
+    name: job-portal-company-service
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+
+
+
