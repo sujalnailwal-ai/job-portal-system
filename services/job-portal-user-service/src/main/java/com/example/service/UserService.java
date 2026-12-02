@@ -13,14 +13,14 @@ public interface UserService {
 
     User getUserById(Long id) throws Exception;
 
-    List<User> getAllUser();
+    List<User> getAllUsers();
 
-    UserResponse updateProfile(String email, UpdateUserRequest req);
+    UserResponse updateProfile(String email, UpdateUserRequest req) throws Exception;
 
 //    admin action
 
-    UserResponse suspendUser(Long id);
-    UserResponse activateUser(Long id);
-    UserResponse deleteUser(Long id);
+    UserResponse suspendUser(Long id) throws Exception;
+    UserResponse activateUser(Long id) throws Exception;
+    UserResponse deleteUser(Long id) throws Exception;
 
 }
