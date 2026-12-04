@@ -6,8 +6,13 @@ import com.example.domain.CompanyStatus;
 import com.example.domain.CompanyType;
 import com.example.domain.IndustryType;
 import jakarta.persistence.*;
-
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 
 @Entity
@@ -39,6 +44,10 @@ public class Company {
 
     private String website;
 
+    private String email;
+
+    private String phone;
+
     private Integer foundedYear;
 
     @Enumerated(EnumType.STRING)
@@ -52,5 +61,25 @@ public class Company {
 
     @Enumerated(EnumType.STRING)
     private CompanyStatus companyStatus;
+
+    @Column(unique = true)
+    private String registrationNumber;
+
+    @Column(nullable = false,unique = true)
+    private Long ownerId;
+
+    @ElementCollection
+    private List<SocialLink> socialLinks = new ArrayList<>();
+
+    private boolean active = true;
+
+    @CreationTimestamp
+    @Column(nullable = false,updatable = false)
+    private LocalDateTime createdAt;
+
+    @Column(nullable = false)
+    @UpdateTimestamp
+    private LocalDateTime updatedAt;
+
 
 }
