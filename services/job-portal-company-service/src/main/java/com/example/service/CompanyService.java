@@ -17,8 +17,8 @@ public interface CompanyService {
                                           CompanyStatus companyStatus,
                                           IndustryType industryType);
     CompanyResponse updateCompany(Long ownerId,Long companyId,CompanyRequest companyRequest);
-    CompanyResponse verifyCompany(Long companyId);
+    CompanyResponse verifyCompany(Long companyId) throws Exception;
     void deleteCompany(Long companyId);
     CompanyResponse deactivateCompany(Long companyId);
-    Company getCompanyEntityById(Long id);
+    Company getCompanyEntityById(Long id) throws Exception;
 }

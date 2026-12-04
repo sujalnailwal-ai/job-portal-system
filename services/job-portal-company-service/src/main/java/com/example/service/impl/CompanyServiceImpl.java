@@ -11,7 +11,6 @@ import com.example.model.Company;
 import com.example.model.SocialLink;
 import com.example.repository.CompanyRepository;
 import com.example.service.CompanyService;
-import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -65,6 +64,7 @@ public class CompanyServiceImpl implements CompanyService {
         return CompanyMapper.toResponse(company);
 
     }
+
     private List<SocialLink> mapSocialLinks(List<SocialLinkResponse> socialLinks) {
         if(socialLinks==null||socialLinks.isEmpty()){
             return new ArrayList<SocialLink>();
@@ -77,6 +77,7 @@ public class CompanyServiceImpl implements CompanyService {
                 .collect(Collectors.toList());
 
     }
+
     private String generateUniqueSlug(String name) {
         String base = name.toLowerCase()
                 .replaceAll("[^a-z0-9\\s-]","")
@@ -123,8 +124,14 @@ public class CompanyServiceImpl implements CompanyService {
     }
 
     @Override
-    public CompanyResponse verifyCompany(Long companyId) {
+    public CompanyResponse verifyCompany(Long companyId) throws Exception {
+//        Company company=companyRepository.findById(companyId)
+//                .orElseThrow(()->new Exception("Company does not exist"));
+
         return null;
+
+
+
     }
 
     @Override
@@ -138,7 +145,8 @@ public class CompanyServiceImpl implements CompanyService {
     }
 
     @Override
-    public Company getCompanyEntityById(Long id) {
-        return null;
+    public Company getCompanyEntityById(Long id) throws Exception {
+        return companyRepository.findById(id).orElseThrow(()->
+                new Exception("Company not found"));
     }
 }
