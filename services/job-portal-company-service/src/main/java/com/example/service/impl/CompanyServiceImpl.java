@@ -11,6 +11,7 @@ import com.example.model.Company;
 import com.example.model.SocialLink;
 import com.example.repository.CompanyRepository;
 import com.example.service.CompanyService;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -94,8 +95,7 @@ public class CompanyServiceImpl implements CompanyService {
 
     @Override
     public CompanyResponse getCompanyById(Long id) throws Exception {
-        Company company=companyRepository.findById(id).orElseThrow(()->
-                new Exception("Company not found"));
+        Company company=getCompanyEntityById(id);
         return CompanyMapper.toResponse(company);
     }
 
@@ -119,29 +119,74 @@ public class CompanyServiceImpl implements CompanyService {
     }
 
     @Override
-    public CompanyResponse updateCompany(Long ownerId, Long companyId, CompanyRequest companyRequest) {
-        return null;
+    public CompanyResponse updateCompany(Long ownerId,
+                                         Long companyId,
+                                         CompanyRequest companyRequest) throws Exception {
+        Company company = getCompanyEntityById(companyId);
+        if(!company.getName().equals(companyRequest.getName())&&
+        companyRepository.getByName(companyRequest.getName())){
+            throw new Exception("Company name already exist");
+        }
+        if (companyRequest.getRegistrationNumber()!=null&&
+        companyRepository.existsByRegistrationNumber(companyRequest.getRegistrationNumber())){
+            throw new Exception("Choose a different registration number");
+        }
+        company.setName(companyRequest.getName());
+        company.setTagLing(companyRequest.getTagLine());
+        company.setDescription(companyRequest.getDescription());
+        company.setLogoUrl(companyRequest.getLogoUrl());
+        company.setCoverImageUrl(companyRequest.getCoverImageUrl());
+        company.setWebsite(company.getWebsite());
+        company.setEmail(companyRequest.getEmail());
+        company.setPhone(companyRequest.getPhone());
+        company.setFoundedYear(companyRequest.getFoundedYear());
+        company.setCompanySize(companyRequest.getCompanySize());
+        company.setCompanyStatus(companyRequest.getCompanyStatus());
+        company.setCompanyType(companyRequest.getCompanyType());
+        company.setIndustryType(companyRequest.getIndustryType());
+        company.setRegistrationNumber(companyRequest.getRegistrationNumber());
+        company.setSocialLinks(mapSocialLinks(companyRequest.getSocialLinks()));
+
+        return CompanyMapper.toResponse(companyRepository.save(company));
     }
 
     @Override
     public CompanyResponse verifyCompany(Long companyId) throws Exception {
-//        Company company=companyRepository.findById(companyId)
-//                .orElseThrow(()->new Exception("Company does not exist"));
 
-        return null;
+        Company company=getCompanyEntityById(companyId);
 
+        company.setVerified(true);
 
-
-    }
-
-    @Override
-    public void deleteCompany(Long companyId) {
+        return CompanyMapper.toResponse(companyRepository.save(company));
 
     }
 
     @Override
-    public CompanyResponse deactivateCompany(Long companyId) {
-        return null;
+    @Transactional
+    public void deleteCompany(Long companyId,Long ownerId) throws Exception {
+
+        Company company=getCompanyEntityById(companyId);
+        assertOwner(company,ownerId);
+        companyRepository.delete(company);
+
+
+    }
+
+    private void assertOwner(Company company, Long ownerId) throws Exception {
+        if(!company.getOwnerId().equals(ownerId)){
+            throw new Exception("you are not the owner");
+        }
+    }
+
+    @Override
+    public CompanyResponse deactivateCompany(Long companyId) throws Exception {
+
+        Company company=getCompanyEntityById(companyId);
+
+        company.setVerified(false);
+        company.setCompanyStatus(CompanyStatus.SUSPENDED);
+        return CompanyMapper.toResponse(companyRepository.save(company));
+
     }
 
     @Override
