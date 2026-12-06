@@ -1,4 +1,4 @@
-package com.example.dto.requset;
+package com.example.dto.request;
 
 import com.example.domain.CompanySize;
 import com.example.domain.CompanyStatus;

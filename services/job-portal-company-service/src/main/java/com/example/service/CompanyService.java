@@ -3,7 +3,7 @@ package com.example.service;
 import com.example.domain.CompanyStatus;
 import com.example.domain.CompanyType;
 import com.example.domain.IndustryType;
-import com.example.dto.requset.CompanyRequest;
+import com.example.dto.request.CompanyRequest;
 import com.example.dto.response.CompanyResponse;
 import com.example.model.Company;
 
