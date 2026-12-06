@@ -15,11 +15,11 @@ public interface JobService {
     List<JobResponse> getJobs(JobSearchRequest request);
     List<JobResponse> getJobsByCompany(Long companyId);
 
-    JobResponse updateJob(Long jobId,Long employerId,JobRequest req);
+    JobResponse updateJob(Long jobId,Long employerId,JobRequest req) throws Exception;
 
-    JobResponse publishJob(Long jobId,Long employerId);
-    JobResponse closeJob(Long jobId,Long employerId);
-    JobResponse deleteJob(Long jobId,Long employerId);
+    JobResponse publishJob(Long jobId,Long employerId) throws Exception;
+    JobResponse closeJob(Long jobId,Long employerId) throws Exception;
+    void deleteJob(Long jobId,Long employerId) throws Exception;
 
 
     List<JobResponse> getAllJobsAdmin();

@@ -1,5 +1,6 @@
 package com.example.service.impl;
 
+import com.example.domain.JobStatus;
 import com.example.dto.request.JobRequest;
 import com.example.dto.response.CompanyResponse;
 import com.example.dto.response.JobResponse;
@@ -14,6 +15,7 @@ import com.example.service.JobService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -32,6 +34,7 @@ public class JobServiceImpl implements JobService {
                 .responsibilities(req.getResponsibilities())
                 .benefits(req.getBenefits())
                 .companyId(companyId)
+                .employerId(employerId)
                 .location(buildLocation(req))
                 .salaryRange(buildSalaryrange(req))
                 .jobType(req.getJobType())
@@ -69,28 +72,72 @@ public class JobServiceImpl implements JobService {
     }
 
     @Override
-    public JobResponse updateJob(Long jobId, Long employerId, JobRequest req) {
-        return null;
+    public JobResponse updateJob(Long jobId, Long employerId, JobRequest req) throws Exception {
+        Job job = jobRepository.findById(jobId).orElseThrow(()->
+                new Exception("Job not found"));
+        assertEmployer(job,employerId);
+
+        job.setTitle(req.getTitle());
+        job.setDescription(req.getDescription());
+        job.setRequirements(req.getRequirements());
+        job.setResponsibilities(req.getResponsibilities());
+        job.setBenefits(req.getBenefits());
+//        job.setCategory(category)
+//        job.setSkills(skills)
+//        job.setTags(tags)
+        job.setLocation(buildLocation(req));
+        job.setSalaryRange(buildSalaryrange(req));
+        job.setJobType(req.getJobType());
+        job.setWorkMode(req.getWorkMode());
+        job.setExperienceLevel(req.getExperienceLevel());
+        job.setOpenings(req.getOpenings() != null ? req.getOpenings() : job.getOpenings());
+        job.setApplicationDeadLine(req.getApplicationDeadline());
+        job.setExpiresAt(req.getExpiresAt());
+
+        return convertToResponse(jobRepository.save(job));
+
     }
 
     @Override
-    public JobResponse publishJob(Long jobId, Long employerId) {
-        return null;
+    public JobResponse publishJob(Long jobId, Long employerId) throws Exception {
+        Job job = jobRepository.findById(jobId).orElseThrow(()->
+                new Exception("Job not found"));
+        assertEmployer(job,employerId);
+        if (job.getJobStatus()==JobStatus.CLOSED||job.getJobStatus()==JobStatus.EXPIRED){
+            throw new Exception("Job is Expired");
+        }
+        job.setJobStatus(JobStatus.OPEN);
+        job.setPublishedAt(LocalDateTime.now());
+        job.setActive(true);
+        return convertToResponse(jobRepository.save(job));
     }
 
     @Override
-    public JobResponse closeJob(Long jobId, Long employerId) {
-        return null;
+    public JobResponse closeJob(Long jobId, Long employerId) throws Exception {
+        Job job = jobRepository.findById(jobId).orElseThrow(()->
+                new Exception("Job not found"));
+        assertEmployer(job,employerId);
+
+        job.setJobStatus(JobStatus.CLOSED);
+        job.setClosedAt(LocalDateTime.now());
+        job.setActive(false);
+        return convertToResponse(jobRepository.save(job));
     }
 
     @Override
-    public JobResponse deleteJob(Long jobId, Long employerId) {
-        return null;
+    public void deleteJob(Long jobId, Long employerId) throws Exception {
+        Job job = jobRepository.findById(jobId).orElseThrow(()->
+                new Exception("Job not found"));
+        assertEmployer(job,employerId);
+        jobRepository.delete(job);
+
     }
 
     @Override
     public List<JobResponse> getAllJobsAdmin() {
-        return List.of();
+        return jobRepository.findAll().stream()
+                .map(this::convertToResponse)
+                .toList();
     }
 
 
@@ -118,5 +165,11 @@ public class JobServiceImpl implements JobService {
                 .country(req.getCountry())
                 .zipCode(req.getZipCode())
                 .build();
+    }
+
+    private void assertEmployer(Job job, Long employerId) throws Exception {
+        if (!job.getEmployerId().equals(employerId)){
+            throw new Exception("You are not the owner");
+        }
     }
 }
