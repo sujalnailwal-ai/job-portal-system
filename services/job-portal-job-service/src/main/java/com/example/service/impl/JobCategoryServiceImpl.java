@@ -50,8 +50,8 @@ public class JobCategoryServiceImpl implements JobCategoryService {
     @Override
     public JobCategoryResponse updateCategory(Long id, JobCategoryRequest req) throws Exception {
         JobCategory category = getCategoryEntityById(id);
-        if(category.getName().equals(req.getName())){
-            jobCategoryRepository.existsByName(req.getName());
+        if(!category.getName().equals(req.getName())&&jobCategoryRepository.existsByName(req.getName())){
+
             throw new Exception("Category Already exist");
         }
         JobCategory parent = null;
@@ -66,7 +66,7 @@ public class JobCategoryServiceImpl implements JobCategoryService {
         category.setIconUrl(req.getIconUrl());
         category.setParent(parent);
         JobCategory updated = jobCategoryRepository.save(category);
-        return JobCategoryMapper.toCategoryResponse(category,true);
+        return JobCategoryMapper.toCategoryResponse(updated,true);
     }
 
     @Override
@@ -105,4 +105,6 @@ public class JobCategoryServiceImpl implements JobCategoryService {
         }
         return base + "-"+counter;
     }
+
+
 }
