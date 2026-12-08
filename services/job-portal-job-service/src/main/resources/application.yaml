@@ -6,9 +6,9 @@ spring:
   application:
     name: job-portal-job-service
   datasource:
-    url:
-    username:
-    password:
+    url: jdbc:postgresql://localhost:5432/job_portal_job
+    username: postgres
+    password: 3829
   jpa:
     hibernate:
       ddl-auto: update

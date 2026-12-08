@@ -30,13 +30,14 @@ public class JobCategoryServiceImpl implements JobCategoryService {
         JobCategory category = JobCategory.builder()
                 .name(req.getName())
                 .slug(slug)
+                .active(true)
                 .description(req.getDescription())
                 .iconUrl(req.getIconUrl())
                 .parent(parent)
                 .build();
 
         JobCategory saved =jobCategoryRepository.save(category);
-        return JobCategoryMapper.toCategoryResponse(category,true);
+        return JobCategoryMapper.toCategoryResponse(saved,true);
 
     }
 

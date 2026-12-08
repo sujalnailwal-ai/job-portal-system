@@ -10,10 +10,9 @@ import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
-
-import javax.print.attribute.standard.JobState;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Set;
 
 @Entity
 @NoArgsConstructor
@@ -48,10 +47,14 @@ public class Job {
     @Column(nullable = false)
     private Long employerId;
 
-//    private JobCategory jobCategory;
-//    private Set<JobSkill> skills;
+    @ManyToOne
+    private JobCategory jobCategory;
 
-//    private Set<JobTag> tags;
+    @ManyToMany
+    private Set<JobSkill> skills;
+
+    @ManyToMany
+    private Set<JobTag> tags;
 
     @Embedded
     private JobLocation location;

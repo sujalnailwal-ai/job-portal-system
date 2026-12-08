@@ -6,26 +6,49 @@ import com.example.dto.response.CompanyResponse;
 import com.example.dto.response.JobResponse;
 import com.example.mapper.JobMapper;
 import com.example.model.Job;
+import com.example.model.JobCategory;
+import com.example.model.JobSkill;
+import com.example.model.JobTag;
 import com.example.model.embeddable.JobLocation;
 import com.example.model.embeddable.SalaryRange;
 import com.example.payload.JobSearchRequest;
 import com.example.repository.JobRepository;
 import com.example.repository.JobSpecification;
+import com.example.service.JobCategoryService;
 import com.example.service.JobService;
+import com.example.service.JobSkillService;
+import com.example.service.JobTagService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
 public class JobServiceImpl implements JobService {
 
     private final JobRepository jobRepository;
+    private final JobCategoryService jobCategoryService;
+    private final JobSkillService jobSkillService;
+    private final JobTagService jobTagService;
 
     @Override
-    public JobResponse createJob(Long employerId, JobRequest req) {
+    public JobResponse createJob(Long employerId, JobRequest req) throws Exception {
+
+        JobCategory category =jobCategoryService.getCategoryEntityById(req.getCategoryId());
+
+        Set<JobSkill> skills =req.getSkillIds()!=null?
+                jobSkillService.getSkillsByIds(req.getSkillIds()):
+                Collections.emptySet();
+
+        Set<JobTag> tags = req.getTagIds()!=null?
+                jobTagService.getTagsByIds(req.getTagIds()):
+                Collections.emptySet();
+
+
         Long companyId=1L;
         Job job = Job.builder()
                 .title(req.getTitle())
@@ -35,6 +58,9 @@ public class JobServiceImpl implements JobService {
                 .benefits(req.getBenefits())
                 .companyId(companyId)
                 .employerId(employerId)
+                .skills(skills)
+                .jobCategory(category)
+                .tags(tags)
                 .location(buildLocation(req))
                 .salaryRange(buildSalaryrange(req))
                 .jobType(req.getJobType())
@@ -76,15 +102,23 @@ public class JobServiceImpl implements JobService {
         Job job = jobRepository.findById(jobId).orElseThrow(()->
                 new Exception("Job not found"));
         assertEmployer(job,employerId);
+        JobCategory category =jobCategoryService.getCategoryEntityById(req.getCategoryId());
+        Set<JobSkill> skills =req.getSkillIds()!=null?
+                jobSkillService.getSkillsByIds(req.getSkillIds()):
+                Collections.emptySet();
+
+        Set<JobTag> tags = req.getTagIds()!=null?
+                jobTagService.getTagsByIds(req.getTagIds()):
+                Collections.emptySet();
 
         job.setTitle(req.getTitle());
         job.setDescription(req.getDescription());
         job.setRequirements(req.getRequirements());
         job.setResponsibilities(req.getResponsibilities());
         job.setBenefits(req.getBenefits());
-//        job.setCategory(category)
-//        job.setSkills(skills)
-//        job.setTags(tags)
+        job.setJobCategory(category);
+        job.setSkills(skills);
+        job.setTags(tags);
         job.setLocation(buildLocation(req));
         job.setSalaryRange(buildSalaryrange(req));
         job.setJobType(req.getJobType());

@@ -27,6 +27,7 @@ public class JobSkillServiceImpl implements JobSkillService {
         String slug = generateUniqueSlug(req.getName());
         JobSkill skill=JobSkill.builder()
                 .name(req.getName())
+                .active(true)
                 .slug(slug)
                 .category(req.getCategory())
                 .build();
