@@ -6,7 +6,7 @@ spring:
   application:
     name: job-portal-job-service
   datasource:
-    url: 
+    url:
     username:
     password:
   jpa:
