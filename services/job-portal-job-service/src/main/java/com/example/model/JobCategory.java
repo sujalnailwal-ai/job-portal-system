@@ -35,7 +35,7 @@ public class JobCategory {
     @ManyToOne(fetch = FetchType.LAZY)
     private JobCategory parent;
 
-    @OneToMany(mappedBy = "parent",cascade = CascadeType.ALL,orphanRemoval = true)
+    @OneToMany(mappedBy = "parent",cascade = CascadeType.ALL,orphanRemoval = true,fetch = FetchType.EAGER)
     private List<JobCategory> subCategories = new ArrayList<>();
 
     private Boolean active = true;

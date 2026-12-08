@@ -46,17 +46,28 @@ public class JobSkillServiceImpl implements JobSkillService {
     public JobSkillResponse getSkillById(Long id) throws Exception {
         JobSkill skill = jobSkillRepository.findById(id).orElseThrow(()->
                 new Exception("Skill Not Found"));
+        if(!skill.getActive()){
+            throw new Exception("Skill Not Found");
+        }
         return JobSkillMapper.toSkillResponse(skill);
     }
+
 
     @Override
     public JobSkillResponse updateSkill(Long id, JobSkillRequest req) throws Exception {
         JobSkill skill = jobSkillRepository.findById(id).orElseThrow(()->
                 new Exception("Skill Not Found"));
+
+        if(!skill.getActive()){
+            throw new Exception("Skill Not Found");
+        }
+
         if (!skill.getName().equals(req.getName())
-                && jobSkillRepository.existsByName(skill.getName())){
+                && jobSkillRepository.existsByName(req.getName())){
             throw new Exception("Skill name already exist");
         }
+
+
         skill.setName(req.getName());
         skill.setCategory(req.getCategory());
         JobSkill updated = jobSkillRepository.save(skill);

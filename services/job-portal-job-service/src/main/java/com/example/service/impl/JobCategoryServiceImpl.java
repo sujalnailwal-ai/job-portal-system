@@ -73,6 +73,9 @@ public class JobCategoryServiceImpl implements JobCategoryService {
     @Override
     public JobCategoryResponse getCategoryById(Long id) throws Exception {
         JobCategory job = getCategoryEntityById(id);
+        if(!job.getActive()){
+            throw new Exception("Category Not Found");
+        }
         return JobCategoryMapper.toCategoryResponse(job,true);
     }
 
