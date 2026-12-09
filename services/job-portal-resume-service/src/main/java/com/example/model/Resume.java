@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
 public class Resume {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(nullable = false)
@@ -39,6 +39,10 @@ public class Resume {
 
     @Column(nullable = false)
     private Boolean isDefault = false;
+
+    @Column(nullable = false)
+    private Boolean isActive = false;
+
 
     @Embedded
     private PersonalInfo personalInfo;
