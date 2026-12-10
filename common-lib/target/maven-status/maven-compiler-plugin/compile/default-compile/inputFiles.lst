@@ -5,11 +5,14 @@ C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\domain\IndustryType.java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\domain\JobStatus.java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\domain\JobType.java
+C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\domain\ResumeTemplate.java
+C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\domain\ResumeVisibility.java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\domain\SkillCategory.java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\domain\SocialPlatform.java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\domain\UserRole.java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\domain\UserStatus.java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\domain\WorkMode.java
+C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\dto\PersonalInfoResponse.java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\dto\request\CompanyRequest.java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\dto\request\JobRequest.java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\dto\response\ApiResponse.java
@@ -19,5 +22,7 @@ C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\dto\response\JobResponse.java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\dto\response\JobSkillResponse.java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\dto\response\JobTagResponse.java
+C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\dto\response\ResumeResponse.java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\dto\response\SocialLinkResponse.java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\dto\response\UserResponse.java
+C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\dto\WorkExperienceResponse.java
