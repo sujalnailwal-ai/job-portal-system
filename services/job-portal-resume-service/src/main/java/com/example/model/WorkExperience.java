@@ -49,6 +49,8 @@ public class WorkExperience {
     @Column(nullable = false)
     private Boolean isCurrentJob = false;
 
+    private String description;
+
     @ElementCollection
     private List<String> technologies = new ArrayList<>();
 
