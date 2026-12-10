@@ -1,13 +1,15 @@
 package com.example.controller;
 
+import com.example.dto.PersonalInfoResponse;
+import com.example.dto.response.ApiResponse;
 import com.example.dto.response.ResumeResponse;
+import com.example.payload.CreateResumeRequest;
 import com.example.service.ResumeService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -18,13 +20,75 @@ public class ResumeController {
     private final ResumeService resumeService;
 
 
-    @GetMapping("/{id}")
-    public ResponseEntity<List<ResumeResponse>> getMyResumes(
-            @PathVariable("id") Long id
-    ){
+    @PostMapping
+    public ResponseEntity<ResumeResponse> createResume(
+            @RequestHeader("X-User-Id") Long candidateId,
+            @RequestBody @Valid CreateResumeRequest request
+            ){
+        return  ResponseEntity.status(HttpStatus.CREATED)
+                .body(resumeService.createResume(candidateId,request));
+    }
 
-        return ResponseEntity.ok(resumeService.getMyResumes(id));
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ResumeResponse> getResumeById(
+            @RequestHeader("X-User-Id") Long candidateId,
+            @PathVariable("id") Long id
+    ) throws Exception {
+
+        return ResponseEntity.ok(resumeService.getResumeById(id,candidateId));
 
     }
+
+
+    @GetMapping("/my")
+    public ResponseEntity<List<ResumeResponse>> getMyResumes(
+            @RequestHeader("X-User-Id") Long candidateId
+    ){
+
+        return ResponseEntity.ok(resumeService.getMyResumes(candidateId));
+
+    }
+
+
+    @PutMapping("/{resumeId}/personal-info")
+    public ResponseEntity<ResumeResponse> updatePersonalInfo(
+            @RequestHeader("X-User-Id") Long candidateId,
+            @PathVariable("resumeId") Long resumeId,
+            @RequestBody @Valid PersonalInfoResponse req
+            ) throws Exception {
+
+        return ResponseEntity.ok(resumeService.updatePersonalInfo(resumeId,candidateId,req));
+    }
+
+    @PatchMapping("/{resumeId}/summary")
+    public ResponseEntity<ResumeResponse> updateSummary(
+            @RequestHeader("X-User-Id") Long candidateId,
+            @PathVariable("resumeId") Long resumeId,
+            @RequestParam String req
+    ) throws Exception {
+
+        return ResponseEntity.ok(resumeService.updateSummary(resumeId,candidateId,req));
+    }
+
+
+    @PatchMapping("/{resumeId}/summary")
+    public ResponseEntity<ResumeResponse> setDefault(
+            @RequestHeader("X-User-Id") Long candidateId,
+            @PathVariable("resumeId") Long resumeId
+    ) throws Exception {
+        return ResponseEntity.ok(resumeService.setDefault(resumeId,candidateId));
+    }
+
+    @DeleteMapping("/{resumeId}/summary")
+    public ResponseEntity<ApiResponse> deleteResume(
+            @RequestHeader("X-User-Id") Long candidateId,
+            @PathVariable("resumeId") Long resumeId
+    ) throws Exception {
+        resumeService.deleteResume(resumeId,candidateId);
+        return ResponseEntity.ok(new ApiResponse("Deleted Successfully",true));
+    }
+
+
 
 }
