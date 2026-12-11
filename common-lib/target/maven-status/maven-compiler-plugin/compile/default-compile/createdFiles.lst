@@ -1,10 +1,12 @@
 com\example\dto\PersonalInfoResponse.class
+com\example\domain\ProficiencyLevel.class
 com\example\dto\response\ResumeResponse$ResumeResponseBuilder.class
 com\example\domain\JobStatus.class
 com\example\dto\response\JobCategoryResponse.class
 com\example\domain\CompanyType.class
 com\example\domain\SocialPlatform.class
 com\example\dto\response\JobSkillResponse.class
+com\example\dto\response\ResumeSkillResponse$ResumeSkillResponseBuilder.class
 com\example\dto\response\UserResponse.class
 com\example\domain\CompanyStatus.class
 com\example\dto\request\JobRequest$JobRequestBuilder.class
@@ -23,6 +25,7 @@ com\example\domain\IndustryType.class
 com\example\dto\response\JobResponse$JobResponseBuilder.class
 com\example\domain\UserRole.class
 com\example\dto\response\CompanyResponse.class
+com\example\dto\response\ResumeSkillResponse.class
 com\example\dto\PersonalInfoResponse$PersonalInfoResponseBuilder.class
 com\example\domain\UserStatus.class
 com\example\dto\response\JobResponse.class

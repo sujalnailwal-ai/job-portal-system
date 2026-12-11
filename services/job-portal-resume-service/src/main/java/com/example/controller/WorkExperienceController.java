@@ -24,7 +24,7 @@ public class WorkExperienceController {
             @RequestHeader("X-User-Id") Long candidateId,
             @PathVariable("resumeId") Long resumeId,
             @RequestBody @Valid AddWorkExperience req
-    ) {
+    ) throws Exception {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(workExperienceService.addWorkExperience(resumeId, candidateId, req));
     }
@@ -40,11 +40,12 @@ public class WorkExperienceController {
 
     @PutMapping("/{workExperienceId}")
     public ResponseEntity<WorkExperienceResponse> updateWorkExperience(
+            @RequestHeader("X-User-Id") Long candidateId,
             @PathVariable("resumeId") Long resumeId,
             @PathVariable("workExperienceId") Long workExperienceId,
             @RequestBody @Valid AddWorkExperience req
-    ) {
-        return ResponseEntity.ok(workExperienceService.updateWorkExperience(resumeId, workExperienceId, req));
+    ) throws Exception {
+        return ResponseEntity.ok(workExperienceService.updateWorkExperience(resumeId, workExperienceId,candidateId, req));
     }
 
 
@@ -54,7 +55,7 @@ public class WorkExperienceController {
             @RequestHeader("X-User-Id") Long candidateId,
             @PathVariable("resumeId") Long resumeId,
             @PathVariable("workExperienceId") Long workExperienceId
-    ) {
+    ) throws Exception {
         workExperienceService.deleteWorkExperience(resumeId, workExperienceId, candidateId);
         return ResponseEntity.ok(new ApiResponse("Deleted Successfully",true));
     }

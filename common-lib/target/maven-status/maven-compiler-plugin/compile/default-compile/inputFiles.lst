@@ -5,6 +5,7 @@ C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\domain\IndustryType.java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\domain\JobStatus.java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\domain\JobType.java
+C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\domain\ProficiencyLevel.java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\domain\ResumeTemplate.java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\domain\ResumeVisibility.java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\domain\SkillCategory.java
@@ -23,6 +24,7 @@ C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\dto\response\JobSkillResponse.java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\dto\response\JobTagResponse.java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\dto\response\ResumeResponse.java
+C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\dto\response\ResumeSkillResponse.java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\dto\response\SocialLinkResponse.java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\dto\response\UserResponse.java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\dto\WorkExperienceResponse.java

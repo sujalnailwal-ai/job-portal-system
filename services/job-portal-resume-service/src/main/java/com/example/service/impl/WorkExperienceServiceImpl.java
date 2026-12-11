@@ -21,12 +21,14 @@ public class WorkExperienceServiceImpl implements WorkExperienceService {
     private final ResumeRepository resumeRepository;
 
     @Override
-    public WorkExperienceResponse addWorkExperience(Long resumeId, Long candidateId, AddWorkExperience req) {
+    public WorkExperienceResponse addWorkExperience(Long resumeId, Long candidateId, AddWorkExperience req) throws Exception {
         Resume resume = resumeRepository.findById(resumeId)
-                .orElseThrow(() -> new RuntimeException("Resume not found"));
+                .orElseThrow(() -> new Exception("Resume not found"));
+
+
 
         if (!resume.getCandidateId().equals(candidateId)) {
-            throw new RuntimeException("Resume not found by id");
+            throw new Exception("Resume not found by id");
         }
 
         WorkExperience workExperience = WorkExperience.builder()
@@ -56,12 +58,15 @@ public class WorkExperienceServiceImpl implements WorkExperienceService {
     }
 
     @Override
-    public WorkExperienceResponse updateWorkExperience(Long resumeId, Long workExperienceId, AddWorkExperience req) {
+    public WorkExperienceResponse updateWorkExperience(Long resumeId, Long workExperienceId,Long candidateId, AddWorkExperience req) throws Exception {
         WorkExperience workExperience = repository.findById(workExperienceId)
-                .orElseThrow(() -> new RuntimeException("Work experience not found"));
+                .orElseThrow(() -> new Exception("Work experience not found"));
 
         if (!workExperience.getResume().getId().equals(resumeId)) {
-            throw new RuntimeException("Work experience not found for this resume");
+            throw new Exception("Work experience not found for this resume");
+        }
+        if (!workExperience.getResume().getCandidateId().equals(candidateId)) {
+            throw new Exception("Resume not found by id");
         }
 
         workExperience.setCompanyName(req.getCompanyName());
@@ -81,19 +86,19 @@ public class WorkExperienceServiceImpl implements WorkExperienceService {
     }
 
     @Override
-    public void deleteWorkExperience(Long resumeId, Long workExperienceId, Long candidateId) {
+    public void deleteWorkExperience(Long resumeId, Long workExperienceId, Long candidateId) throws Exception {
         Resume resume = resumeRepository.findById(resumeId)
-                .orElseThrow(() -> new RuntimeException("Resume not found"));
+                .orElseThrow(() -> new Exception("Resume not found"));
 
         if (!resume.getCandidateId().equals(candidateId)) {
-            throw new RuntimeException("Resume not found by id");
+            throw new Exception("Resume not found by id");
         }
 
         WorkExperience workExperience = repository.findById(workExperienceId)
-                .orElseThrow(() -> new RuntimeException("Work experience not found"));
+                .orElseThrow(() -> new Exception("Work experience not found"));
 
         if (!workExperience.getResume().getId().equals(resumeId)) {
-            throw new RuntimeException("Work experience not found for this resume");
+            throw new Exception("Work experience not found for this resume");
         }
 
         repository.delete(workExperience);
