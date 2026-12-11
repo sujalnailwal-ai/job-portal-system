@@ -19,6 +19,7 @@ com\example\dto\response\CompanyResponse$CompanyResponseBuilder.class
 com\example\domain\CompanySize.class
 com\example\dto\request\CompanyRequest$CompanyRequestBuilder.class
 com\example\dto\request\JobRequest.class
+com\example\dto\response\EducationResponse$EducationResponseBuilder.class
 com\example\dto\response\JobTagResponse.class
 com\example\dto\response\JobCategoryResponse$JobCategoryResponseBuilder.class
 com\example\domain\IndustryType.class
@@ -31,6 +32,7 @@ com\example\domain\UserStatus.class
 com\example\dto\response\JobResponse.class
 com\example\dto\WorkExperienceResponse$WorkExperienceResponseBuilder.class
 com\example\dto\response\JobSkillResponse$JobSkillResponseBuilder.class
+com\example\dto\response\EducationResponse.class
 com\example\domain\SkillCategory.class
 com\example\domain\WorkMode.class
 com\example\dto\response\ApiResponse.class
