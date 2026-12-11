@@ -7,7 +7,14 @@ import com.example.model.PersonalInfo;
 import com.example.model.Resume;
 import com.example.payload.CreateResumeRequest;
 import com.example.repository.ResumeRepository;
+import com.example.service.AwardService;
+import com.example.service.CertificateService;
+import com.example.service.EducationService;
+import com.example.service.LanguageService;
+import com.example.service.ProjectService;
 import com.example.service.ResumeService;
+import com.example.service.ResumeSkillService;
+import com.example.service.WorkExperienceService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -20,6 +27,13 @@ public class ResumeServiceImpl implements ResumeService {
 
 
     private final ResumeRepository resumeRepository;
+    private final WorkExperienceService workExperienceService;
+    private final EducationService educationService;
+    private final ResumeSkillService resumeSkillService;
+    private final ProjectService projectService;
+    private final LanguageService languageService;
+    private final CertificateService certificateService;
+    private final AwardService awardService;
 
 
     @Override
@@ -143,7 +157,18 @@ public class ResumeServiceImpl implements ResumeService {
 
 
     private ResumeResponse buildFullResponse(Resume resume){
-        return ResumeMapper.toResumeResponse(resume);
+        ResumeResponse response = ResumeMapper.toResumeResponse(resume);
+
+        Long resumeId = resume.getId();
+        response.setWorkExperience(workExperienceService.getWorkExperiences(resumeId));
+        response.setEducations(educationService.getEducations(resumeId));
+        response.setSkills(resumeSkillService.getSkills(resumeId));
+        response.setProjects(projectService.getAllProjects(resumeId));
+        response.setLanguages(languageService.getLanguages(resumeId));
+        response.setCertificates(certificateService.getCertificates(resumeId));
+        response.setAwards(awardService.getAwards(resumeId));
+
+        return response;
     }
 
 

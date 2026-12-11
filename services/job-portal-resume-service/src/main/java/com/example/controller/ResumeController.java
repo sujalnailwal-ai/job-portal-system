@@ -72,7 +72,7 @@ public class ResumeController {
     }
 
 
-    @PatchMapping("/{resumeId}/summary")
+    @PatchMapping("/{resumeId}/default")
     public ResponseEntity<ResumeResponse> setDefault(
             @RequestHeader("X-User-Id") Long candidateId,
             @PathVariable("resumeId") Long resumeId
@@ -80,7 +80,7 @@ public class ResumeController {
         return ResponseEntity.ok(resumeService.setDefault(resumeId,candidateId));
     }
 
-    @DeleteMapping("/{resumeId}/summary")
+    @DeleteMapping("/{resumeId}")
     public ResponseEntity<ApiResponse> deleteResume(
             @RequestHeader("X-User-Id") Long candidateId,
             @PathVariable("resumeId") Long resumeId
