@@ -30,7 +30,7 @@ public class JobRequest {
     private String responsibilities;
     private String benefits;
 
-    @NotBlank(message = "Category is Required")
+    @NotNull(message = "Category is Required")
     private Long categoryId;
 
     private Set<Long> skillIds;

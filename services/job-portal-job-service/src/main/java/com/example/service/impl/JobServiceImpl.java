@@ -138,7 +138,7 @@ public class JobServiceImpl implements JobService {
                 new Exception("Job not found"));
         assertEmployer(job,employerId);
         if (job.getJobStatus()==JobStatus.CLOSED||job.getJobStatus()==JobStatus.EXPIRED){
-            throw new Exception("Job is Expired");
+            throw new Exception("Job is Expired or Expired");
         }
         job.setJobStatus(JobStatus.OPEN);
         job.setPublishedAt(LocalDateTime.now());

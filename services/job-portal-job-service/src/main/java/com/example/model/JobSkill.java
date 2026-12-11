@@ -27,6 +27,7 @@ public class JobSkill {
     @Column(unique = true)
     private String slug;
 
+    @Enumerated(EnumType.STRING)
     private SkillCategory category;
 
     private Boolean active =true ;

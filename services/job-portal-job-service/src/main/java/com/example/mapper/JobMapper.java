@@ -15,8 +15,8 @@ import java.util.stream.Collectors;
 public class JobMapper {
     public static JobResponse toResponse(Job job, CompanyResponse companyResponse){
 
-        JobLocation loc = job.getLocation();
-        SalaryRange sal=job.getSalaryRange();
+        JobLocation loc = job.getLocation() != null ? job.getLocation() : new JobLocation();
+        SalaryRange sal=job.getSalaryRange() != null ? job.getSalaryRange() : new SalaryRange();
 
         Set<JobSkillResponse> skills = job.getSkills()==null?
                 Collections.emptySet() :
