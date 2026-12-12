@@ -14,6 +14,7 @@ com\example\dto\response\AwardResponse$AwardResponseBuilder.class
 com\example\dto\response\JobTagResponse.class
 com\example\dto\response\ProjectResponse$ProjectResponseBuilder.class
 com\example\dto\response\CompanyResponse.class
+com\example\dto\response\ApplicationNoteResponse.class
 com\example\dto\response\ResumeSkillResponse.class
 com\example\domain\AiShortListStatus.class
 com\example\domain\ApplicationStatus.class
@@ -47,6 +48,7 @@ com\example\dto\response\JobCategoryResponse$JobCategoryResponseBuilder.class
 com\example\domain\IndustryType.class
 com\example\dto\response\JobResponse$JobResponseBuilder.class
 com\example\domain\UserRole.class
+com\example\dto\response\ApplicationNoteResponse$ApplicationNoteResponseBuilder.class
 com\example\dto\response\LanguageResponse.class
 com\example\dto\PersonalInfoResponse$PersonalInfoResponseBuilder.class
 com\example\dto\response\JobResponse.class
