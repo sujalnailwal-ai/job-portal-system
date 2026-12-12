@@ -1,0 +1,97 @@
+package com.example.controller;
+
+import com.example.domain.ApplicationStatus;
+import com.example.dto.response.ApiResponse;
+import com.example.dto.response.ApplicationResponse;
+import com.example.payload.CompanyApplicationFilterRequest;
+import com.example.payload.CreateApplicationRequest;
+import com.example.payload.WithdrawApplicationRequest;
+import com.example.service.ApplicationService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/api/applications")
+public class ApplicationController {
+
+    private final ApplicationService applicationService;
+
+    @PostMapping
+    public ResponseEntity<ApplicationResponse> createApplication(
+            @RequestHeader("X-User-Id") Long candidateId,
+            @RequestBody @Valid CreateApplicationRequest request
+    ) throws Exception {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(applicationService.createApplication(candidateId, request));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ApplicationResponse> getApplicationById(
+            @PathVariable("id") Long id
+    ) throws Exception {
+        return ResponseEntity.ok(applicationService.getApplicationById(id));
+    }
+
+    @GetMapping("/my")
+    public ResponseEntity<List<ApplicationResponse>> getMyApplications(
+            @RequestHeader("X-User-Id") Long candidateId
+    ) {
+        return ResponseEntity.ok(applicationService.getMyApplications(candidateId));
+    }
+
+    @GetMapping("/company/{companyId}")
+    public ResponseEntity<List<ApplicationResponse>> getApplicationsForCompany(
+            @PathVariable("companyId") Long companyId,
+            @ModelAttribute CompanyApplicationFilterRequest req
+            ) {
+        return ResponseEntity.ok(applicationService.getApplicationsForCompany(companyId,req));
+    }
+
+    @GetMapping("/job/{jobId}")
+    public ResponseEntity<List<ApplicationResponse>> getApplicationsForJob(
+            @PathVariable("jobId") Long jobId
+    ) {
+        return ResponseEntity.ok(applicationService.getApplicationsForJob(jobId));
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<ApplicationResponse> updateStatus(
+            @PathVariable("id") Long id,
+            @RequestHeader("X-User-Id") Long employerId,
+            @RequestParam ApplicationStatus status
+    ) throws Exception {
+        return ResponseEntity.ok(applicationService.updateStatus(id, employerId, status));
+    }
+
+    @PatchMapping("/{id}/withdraw")
+    public ResponseEntity<ApplicationResponse> withdrawApplication(
+            @PathVariable("id") Long id,
+            @RequestHeader("X-User-Id") Long candidateId,
+            @RequestBody(required = false) WithdrawApplicationRequest request
+    ) throws Exception {
+        return ResponseEntity.ok(applicationService.withdrawApplication(id, candidateId, request));
+    }
+
+    @PatchMapping("/{id}/star")
+    public ResponseEntity<ApplicationResponse> toggleStar(
+            @PathVariable("id") Long id,
+            @RequestHeader("X-User-Id") Long employerId
+    ) throws Exception {
+        return ResponseEntity.ok(applicationService.toggleStar(id, employerId));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<ApiResponse> deleteApplication(
+            @PathVariable("id") Long id,
+            @RequestHeader("X-User-Id") Long candidateId
+    ) throws Exception {
+        applicationService.deleteApplication(id, candidateId);
+        return ResponseEntity.ok(new ApiResponse("Application Deleted Successfully", true));
+    }
+}

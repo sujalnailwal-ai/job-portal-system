@@ -15,6 +15,8 @@ com\example\dto\response\JobTagResponse.class
 com\example\dto\response\ProjectResponse$ProjectResponseBuilder.class
 com\example\dto\response\CompanyResponse.class
 com\example\dto\response\ResumeSkillResponse.class
+com\example\domain\AiShortListStatus.class
+com\example\domain\ApplicationStatus.class
 com\example\domain\UserStatus.class
 com\example\dto\WorkExperienceResponse$WorkExperienceResponseBuilder.class
 com\example\dto\response\JobSkillResponse$JobSkillResponseBuilder.class
@@ -22,9 +24,11 @@ com\example\dto\response\EducationResponse.class
 com\example\domain\SkillCategory.class
 com\example\domain\WorkMode.class
 com\example\dto\response\ApiResponse.class
+com\example\dto\response\ApplicationResponse.class
 com\example\domain\ExperienceLevel.class
 com\example\dto\response\SocialLinkResponse.class
 com\example\domain\JobStatus.class
+com\example\dto\response\ApplicationResponse$ApplicationResponseBuilder.class
 com\example\dto\response\JobCategoryResponse.class
 com\example\domain\LanguageProficiency.class
 com\example\dto\response\LanguageResponse$LanguageResponseBuilder.class

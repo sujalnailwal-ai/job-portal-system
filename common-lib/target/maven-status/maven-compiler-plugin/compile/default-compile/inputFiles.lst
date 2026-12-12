@@ -1,3 +1,5 @@
+C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\domain\AiShortListStatus.java
+C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\domain\ApplicationStatus.java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\domain\CompanySize.java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\domain\CompanyStatus.java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\domain\CompanyType.java
@@ -18,6 +20,7 @@ C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\dto\request\CompanyRequest.java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\dto\request\JobRequest.java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\dto\response\ApiResponse.java
+C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\dto\response\ApplicationResponse.java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\dto\response\AwardResponse.java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\dto\response\CertificateResponse.java
 C:\Users\sujal\IdeaProjects\JobPortal\job-portal-system\common-lib\src\main\java\com\example\dto\response\CompanyResponse.java
