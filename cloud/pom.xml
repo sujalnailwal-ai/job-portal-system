@@ -19,7 +19,7 @@
 
 
     <modules>
-
+        <module>job-portal-service-registry</module>
     </modules>
 
 </project>

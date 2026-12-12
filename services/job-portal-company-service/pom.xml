@@ -15,6 +15,12 @@
 	<description>Service for managing company profile and documents</description>
 
 	<dependencies>
+
+		<dependency>
+			<groupId>org.springframework.cloud</groupId>
+			<artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+		</dependency>
+
 		<dependency>
 			<groupId>com.example</groupId>
 			<artifactId>job-portal-common</artifactId>
