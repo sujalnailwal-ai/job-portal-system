@@ -28,6 +28,7 @@ com\example\dto\response\ApiResponse.class
 com\example\dto\response\ApplicationResponse.class
 com\example\domain\ExperienceLevel.class
 com\example\dto\response\SocialLinkResponse.class
+com\example\dto\response\SavedJobResponse.class
 com\example\domain\JobStatus.class
 com\example\dto\response\ApplicationResponse$ApplicationResponseBuilder.class
 com\example\dto\response\JobCategoryResponse.class
@@ -51,6 +52,7 @@ com\example\domain\UserRole.class
 com\example\dto\response\ApplicationNoteResponse$ApplicationNoteResponseBuilder.class
 com\example\dto\response\LanguageResponse.class
 com\example\dto\PersonalInfoResponse$PersonalInfoResponseBuilder.class
+com\example\dto\response\SavedJobResponse$SavedJobResponseBuilder.class
 com\example\dto\response\JobResponse.class
 com\example\dto\response\CertificateResponse$CertificateResponseBuilder.class
 com\example\dto\request\CompanyRequest.class
