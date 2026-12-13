@@ -1,0 +1,22 @@
+server:
+  port: 8888
+spring:
+  application:
+    name: job-portal-config-server
+
+  cloud:
+    config:
+      server:
+        git:
+          uri: "https://github.com/sujalnailwal-ai/job-portal-system.git"
+          clone-on-start: true
+          default-label: main
+
+eureka:
+  instance:
+    prefer-ip-address: true
+  client:
+    service-url:
+      defaultZone:
+    fetch-registry: true
+    register-with-eureka: true
