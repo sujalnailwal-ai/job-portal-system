@@ -106,7 +106,16 @@ public class RouteConfig {
     public RouterFunction<ServerResponse> preferenceServiceRoutes(){
         return GatewayRouterFunctions.route("preference-service-routes")
                 .route(RequestPredicates.path("/api/preferences/**"), HandlerFunctions.http())
-                .filter(LoadBalancerFilterFunctions.lb("job-portal-preferencest"))
+                .filter(LoadBalancerFilterFunctions.lb("job-portal-preferences"))
+                .before(this::jwtAuthFilter)
+                .build();
+    }
+
+    @Bean
+    public RouterFunction<ServerResponse> aiServiceRoutes(){
+        return GatewayRouterFunctions.route("ai-service-routes")
+                .route(RequestPredicates.path("/api/ai/**"), HandlerFunctions.http())
+                .filter(LoadBalancerFilterFunctions.lb("job-portal-ai-service"))
                 .before(this::jwtAuthFilter)
                 .build();
     }
