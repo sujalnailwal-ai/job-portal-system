@@ -38,13 +38,13 @@ public class RouteConfig {
                 .route(RequestPredicates.path("/api/admin/**"), HandlerFunctions.http())
                 .filter(LoadBalancerFilterFunctions.lb("job-portal-user-service"))
                 .before(this::jwtAuthFilter)
-                .before(request -> requireRole(request,"ROLE_ADMIN"))
+                .before(this::requireRole)
                 .build();
     }
 
-    private ServerRequest requireRole(ServerRequest request,String roleAdmin){
+    private ServerRequest requireRole(ServerRequest request){
         String roles = request.headers().firstHeader("X-User-Role");
-        if(roles==null || roles.contains(roleAdmin)){
+        if(roles==null || roles.contains("ROLE_ADMIN")){
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Access denied");
         }
         return request;
