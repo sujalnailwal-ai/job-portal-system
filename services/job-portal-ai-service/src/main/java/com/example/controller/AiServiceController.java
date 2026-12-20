@@ -1,6 +1,10 @@
 package com.example.controller;
 
 import com.example.client.GeminiClient;
+import com.example.payload.AiTextResponse;
+import com.example.payload.ResumeSummaryRequest;
+import com.example.service.AiResumeService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -11,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 public class AiServiceController {
 
     private final GeminiClient client;
+    private final AiResumeService aiResumeService;
 
     @GetMapping("/{prompt}")
     public ResponseEntity<String> testAi(@PathVariable("prompt") String prompt) throws Exception {
@@ -27,6 +32,14 @@ public class AiServiceController {
                 """;
         String response = client.generateText(systemPrompt,prompt);
         return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/resume/summary")
+    public ResponseEntity<AiTextResponse> generateResumeSummary(
+            @RequestBody @Valid ResumeSummaryRequest request
+    ) throws Exception {
+        AiTextResponse summary = aiResumeService.generateProfessionalSummary(request);
+        return ResponseEntity.ok(summary);
     }
 
 }
