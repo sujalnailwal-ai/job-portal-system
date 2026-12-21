@@ -20,6 +20,10 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import java.util.List;
 import java.util.Optional;
 
@@ -92,12 +96,13 @@ class JobServiceImplTest {
         Job job2 = Job.builder().id(2L).companyId(42L).employerId(7L).title("Role 2").build();
         CompanyResponse company = CompanyResponse.builder().id(42L).name("Acme Corp").build();
 
-        when(jobRepository.findByCompanyId(42L)).thenReturn(List.of(job1, job2));
+        Pageable pageable = PageRequest.of(0, 10);
+        when(jobRepository.findByCompanyId(42L, pageable)).thenReturn(new PageImpl<>(List.of(job1, job2), pageable, 2));
         when(companyServiceClient.getCompanyByIdOrStub(42L)).thenReturn(company);
 
-        List<JobResponse> results = jobService.getJobsByCompany(42L);
+        Page<JobResponse> results = jobService.getJobsByCompany(42L, pageable);
 
-        assertEquals(2, results.size());
+        assertEquals(2, results.getContent().size());
         verify(companyServiceClient, times(1)).getCompanyByIdOrStub(42L);
     }
 }

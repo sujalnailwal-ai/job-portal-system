@@ -1,20 +1,21 @@
 package com.example.repository;
 
 import com.example.model.Application;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
-import java.util.List;
 import java.util.Optional;
 
 public interface ApplicationRepository extends JpaRepository<Application,Long> , JpaSpecificationExecutor<Application> {
-    List<Application> findByCandidateId(Long candidateId);
+    Page<Application> findByCandidateId(Long candidateId, Pageable pageable);
 
-    List<Application> findByJobId(Long jobId);
+    Page<Application> findByJobId(Long jobId, Pageable pageable);
 
-    List<Application> findByCompanyId(Long companyId);
+    Page<Application> findByCompanyId(Long companyId, Pageable pageable);
 
-    List<Application> findByEmployerId(Long employerId);
+    Page<Application> findByEmployerId(Long employerId, Pageable pageable);
 
     boolean existsByCandidateIdAndJobId(Long candidateId, Long jobId);
 

@@ -6,16 +6,16 @@ import com.example.model.Application;
 import com.example.payload.CompanyApplicationFilterRequest;
 import com.example.payload.CreateApplicationRequest;
 import com.example.payload.WithdrawApplicationRequest;
-
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface ApplicationService {
 
     ApplicationResponse createApplication(Long candidateId, CreateApplicationRequest req) throws Exception;
     ApplicationResponse getApplicationById(Long id, Long requesterId) throws Exception;
-    List<ApplicationResponse> getMyApplications(Long candidateId);
-    List<ApplicationResponse> getApplicationsForCompany(Long companyId, Long employerId, CompanyApplicationFilterRequest req);
-    List<ApplicationResponse> getApplicationsForJob(Long jobId, Long employerId);
+    Page<ApplicationResponse> getMyApplications(Long candidateId, Pageable pageable);
+    Page<ApplicationResponse> getApplicationsForCompany(Long companyId, Long employerId, CompanyApplicationFilterRequest req, Pageable pageable);
+    Page<ApplicationResponse> getApplicationsForJob(Long jobId, Long employerId, Pageable pageable);
     ApplicationResponse updateStatus(Long applicationId, Long employerId, ApplicationStatus status) throws Exception;
     ApplicationResponse withdrawApplication(Long applicationId, Long candidateId, WithdrawApplicationRequest req) throws Exception;
     ApplicationResponse toggleStar(Long applicationId, Long employerId) throws Exception;

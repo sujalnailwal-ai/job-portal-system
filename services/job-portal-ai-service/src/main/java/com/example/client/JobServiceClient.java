@@ -21,8 +21,7 @@ import java.util.List;
 @Component
 public class JobServiceClient {
 
-    private static final ParameterizedTypeReference<List<JobResponse>> JOB_LIST_TYPE =
-            new ParameterizedTypeReference<>() {};
+    private record JobPageResponse(List<JobResponse> content) {}
 
     private final RestClient restClient;
 
@@ -37,11 +36,11 @@ public class JobServiceClient {
 
     public List<JobResponse> searchJobs(AiJobSearchFilters filters) {
         try {
-            List<JobResponse> jobs = restClient.get()
+            JobPageResponse page = restClient.get()
                     .uri(uriBuilder -> buildSearchUri(uriBuilder, filters))
                     .retrieve()
-                    .body(JOB_LIST_TYPE);
-            return jobs != null ? jobs : Collections.emptyList();
+                    .body(JobPageResponse.class);
+            return page != null && page.content() != null ? page.content() : Collections.emptyList();
         } catch (RestClientException e) {
             throw new AiServiceException("Failed to fetch jobs from job-service: " + e.getMessage(), e);
         }
@@ -70,7 +69,9 @@ public class JobServiceClient {
 
     private URI buildSearchUri(UriBuilder uriBuilder, AiJobSearchFilters filters) {
         UriBuilder builder = uriBuilder.path("/api/jobs")
-                .queryParam("jobStatus", JobStatus.OPEN.name());
+                .queryParam("jobStatus", JobStatus.OPEN.name())
+                .queryParam("page", 0)
+                .queryParam("size", 25);
         if (filters != null) {
             if (isPresent(filters.getKeyword())) {
                 builder.queryParam("keyword", filters.getKeyword().trim());

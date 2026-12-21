@@ -6,6 +6,8 @@ import com.example.payload.SaveJobRequest;
 import com.example.service.SavedJobService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -29,10 +31,12 @@ public class SavedJobController {
     }
 
     @GetMapping
-    public ResponseEntity<List<SavedJobResponse>> getSavedJobs(
-            @RequestHeader("X-User-Id") Long candidateId
+    public ResponseEntity<Page<SavedJobResponse>> getSavedJobs(
+            @RequestHeader("X-User-Id") Long candidateId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
     ) {
-        return ResponseEntity.ok(savedJobService.getSavedJobs(candidateId));
+        return ResponseEntity.ok(savedJobService.getSavedJobs(candidateId, PageRequest.of(page, size)));
     }
 
     @GetMapping("/check/{jobId}")

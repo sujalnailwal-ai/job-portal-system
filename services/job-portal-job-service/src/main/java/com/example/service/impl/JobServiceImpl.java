@@ -20,6 +20,9 @@ import com.example.service.JobService;
 import com.example.service.JobSkillService;
 import com.example.service.JobTagService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -89,21 +92,22 @@ public class JobServiceImpl implements JobService {
     }
 
     @Override
-    public List<JobResponse> getJobs(JobSearchRequest request) {
-        List<Job> jobs = jobRepository.findAll(JobSpecification.build(request));
-        return convertListToResponse(jobs);
+    public Page<JobResponse> getJobs(JobSearchRequest request, Pageable pageable) {
+        Page<Job> jobPage = jobRepository.findAll(JobSpecification.build(request), pageable);
+        return convertPageToResponse(jobPage);
     }
 
     @Override
-    public List<JobResponse> getJobsByCompany(Long companyId) {
-        List<Job> jobs = jobRepository.findByCompanyId(companyId);
-        if (jobs.isEmpty()) {
-            return Collections.emptyList();
+    public Page<JobResponse> getJobsByCompany(Long companyId, Pageable pageable) {
+        Page<Job> jobPage = jobRepository.findByCompanyId(companyId, pageable);
+        if (jobPage.isEmpty()) {
+            return Page.empty(pageable);
         }
         CompanyResponse company = companyServiceClient.getCompanyByIdOrStub(companyId);
-        return jobs.stream()
+        List<JobResponse> content = jobPage.getContent().stream()
                 .map(job -> JobMapper.toResponse(job, company))
                 .toList();
+        return new PageImpl<>(content, pageable, jobPage.getTotalElements());
     }
 
     @Override
@@ -177,8 +181,13 @@ public class JobServiceImpl implements JobService {
     }
 
     @Override
-    public List<JobResponse> getAllJobsAdmin() {
-        return convertListToResponse(jobRepository.findAll());
+    public Page<JobResponse> getAllJobsAdmin(Pageable pageable) {
+        return convertPageToResponse(jobRepository.findAll(pageable));
+    }
+
+    private Page<JobResponse> convertPageToResponse(Page<Job> jobPage) {
+        List<JobResponse> content = convertListToResponse(jobPage.getContent());
+        return new PageImpl<>(content, jobPage.getPageable(), jobPage.getTotalElements());
     }
 
     private List<JobResponse> convertListToResponse(List<Job> jobs) {

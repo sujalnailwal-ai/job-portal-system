@@ -14,6 +14,8 @@ import com.example.repository.CompanyRepository;
 import com.example.service.CompanyService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -117,12 +119,12 @@ public class CompanyServiceImpl implements CompanyService {
     }
 
     @Override
-    public List<CompanyResponse> getAllCompanies(CompanyType companyType,
+    public Page<CompanyResponse> getAllCompanies(CompanyType companyType,
                                                  CompanyStatus companyStatus,
-                                                 IndustryType industryType) {
-         return companyRepository.findByFilters(companyType,industryType,companyStatus).stream()
-                 .map(CompanyMapper::toResponse).toList();
-
+                                                 IndustryType industryType,
+                                                 Pageable pageable) {
+        return companyRepository.findByFilters(companyType, industryType, companyStatus, pageable)
+                .map(CompanyMapper::toResponse);
     }
 
     @Override

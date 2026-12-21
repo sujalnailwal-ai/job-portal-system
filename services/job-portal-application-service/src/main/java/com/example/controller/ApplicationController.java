@@ -9,6 +9,8 @@ import com.example.payload.WithdrawApplicationRequest;
 import com.example.service.ApplicationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -40,27 +42,33 @@ public class ApplicationController {
     }
 
     @GetMapping("/my")
-    public ResponseEntity<List<ApplicationResponse>> getMyApplications(
-            @RequestHeader("X-User-Id") Long candidateId
+    public ResponseEntity<Page<ApplicationResponse>> getMyApplications(
+            @RequestHeader("X-User-Id") Long candidateId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
     ) {
-        return ResponseEntity.ok(applicationService.getMyApplications(candidateId));
+        return ResponseEntity.ok(applicationService.getMyApplications(candidateId, PageRequest.of(page, size)));
     }
 
     @GetMapping("/company/{companyId}")
-    public ResponseEntity<List<ApplicationResponse>> getApplicationsForCompany(
+    public ResponseEntity<Page<ApplicationResponse>> getApplicationsForCompany(
             @PathVariable("companyId") Long companyId,
             @RequestHeader("X-User-Id") Long employerId,
-            @ModelAttribute CompanyApplicationFilterRequest req
+            @ModelAttribute CompanyApplicationFilterRequest req,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
             ) {
-        return ResponseEntity.ok(applicationService.getApplicationsForCompany(companyId, employerId, req));
+        return ResponseEntity.ok(applicationService.getApplicationsForCompany(companyId, employerId, req, PageRequest.of(page, size)));
     }
 
     @GetMapping("/job/{jobId}")
-    public ResponseEntity<List<ApplicationResponse>> getApplicationsForJob(
+    public ResponseEntity<Page<ApplicationResponse>> getApplicationsForJob(
             @PathVariable("jobId") Long jobId,
-            @RequestHeader("X-User-Id") Long employerId
+            @RequestHeader("X-User-Id") Long employerId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
     ) {
-        return ResponseEntity.ok(applicationService.getApplicationsForJob(jobId, employerId));
+        return ResponseEntity.ok(applicationService.getApplicationsForJob(jobId, employerId, PageRequest.of(page, size)));
     }
 
     @PatchMapping("/{id}/status")

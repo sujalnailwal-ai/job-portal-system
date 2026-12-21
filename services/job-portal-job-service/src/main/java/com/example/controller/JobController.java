@@ -7,6 +7,8 @@ import com.example.payload.JobSearchRequest;
 import com.example.service.JobService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -42,22 +44,28 @@ public class JobController {
     }
 
     @GetMapping
-    public ResponseEntity<List<JobResponse>> getJobs(
-           @ModelAttribute JobSearchRequest req
+    public ResponseEntity<Page<JobResponse>> getJobs(
+            @ModelAttribute JobSearchRequest req,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
     ){
-        return ResponseEntity.ok(jobService.getJobs(req));
+        return ResponseEntity.ok(jobService.getJobs(req, PageRequest.of(page, size)));
     }
 
     @GetMapping("/company/{companyId}")
-    public ResponseEntity<List<JobResponse>> getJobsByCompany(
-            @PathVariable("companyId") Long companyId
+    public ResponseEntity<Page<JobResponse>> getJobsByCompany(
+            @PathVariable("companyId") Long companyId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
     ){
-        return ResponseEntity.ok(jobService.getJobsByCompany(companyId));
+        return ResponseEntity.ok(jobService.getJobsByCompany(companyId, PageRequest.of(page, size)));
     }
 
     @GetMapping("/admin")
-    public ResponseEntity<List<JobResponse>> getAllJobsAdmin(
-            @RequestHeader(value = "X-User-Role", required = false) String roles
+    public ResponseEntity<Page<JobResponse>> getAllJobsAdmin(
+            @RequestHeader(value = "X-User-Role", required = false) String roles,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
     ){
         boolean isAdmin = roles != null && Arrays.stream(roles.split(","))
                 .map(String::trim)
@@ -65,7 +73,7 @@ public class JobController {
         if (!isAdmin) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Admin access required");
         }
-        return ResponseEntity.ok(jobService.getAllJobsAdmin());
+        return ResponseEntity.ok(jobService.getAllJobsAdmin(PageRequest.of(page, size)));
     }
 
 

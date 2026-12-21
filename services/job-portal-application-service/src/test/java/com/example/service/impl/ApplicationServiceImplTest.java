@@ -20,6 +20,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.web.server.ResponseStatusException;
@@ -134,7 +137,7 @@ class ApplicationServiceImplTest {
         when(companyServiceClient.getCompanyById(42L)).thenReturn(company);
 
         assertThrows(ResponseStatusException.class, () ->
-                applicationService.getApplicationsForCompany(42L, 77L, new CompanyApplicationFilterRequest()));
+                applicationService.getApplicationsForCompany(42L, 77L, new CompanyApplicationFilterRequest(), PageRequest.of(0, 10)));
     }
 
     @Test
@@ -142,12 +145,12 @@ class ApplicationServiceImplTest {
     void getApplicationsForCompany_allowsOwner() {
         CompanyResponse company = CompanyResponse.builder().id(42L).ownerId(99L).build();
         when(companyServiceClient.getCompanyById(42L)).thenReturn(company);
-        when(applicationRepository.findAll(any(Specification.class), any(Sort.class))).thenReturn(List.of());
+        when(applicationRepository.findAll(any(Specification.class), any(Pageable.class))).thenReturn(Page.empty());
 
-        List<ApplicationResponse> result =
-                applicationService.getApplicationsForCompany(42L, 99L, new CompanyApplicationFilterRequest());
+        Page<ApplicationResponse> result =
+                applicationService.getApplicationsForCompany(42L, 99L, new CompanyApplicationFilterRequest(), PageRequest.of(0, 10));
 
-        assertEquals(0, result.size());
+        assertEquals(0, result.getContent().size());
     }
 
     @Test

@@ -19,6 +19,9 @@ import com.example.repository.ApplicationRepository;
 import com.example.repository.ApplicationSpecification;
 import com.example.service.ApplicationService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -101,17 +104,17 @@ public class ApplicationServiceImpl implements ApplicationService {
     }
 
     @Override
-    public List<ApplicationResponse> getMyApplications(Long candidateId) {
-        return applicationRepository.findByCandidateId(candidateId).stream()
-                .map(this::toResponse)
-                .toList();
+    public Page<ApplicationResponse> getMyApplications(Long candidateId, Pageable pageable) {
+        return applicationRepository.findByCandidateId(candidateId, pageable)
+                .map(this::toResponse);
     }
 
     @Override
-    public List<ApplicationResponse> getApplicationsForCompany(
+    public Page<ApplicationResponse> getApplicationsForCompany(
             Long companyId,
             Long employerId,
-            CompanyApplicationFilterRequest filter
+            CompanyApplicationFilterRequest filter,
+            Pageable pageable
     ) {
         CompanyResponse company = companyServiceClient.getCompanyById(companyId);
         if (!employerId.equals(company.getOwnerId())) {
@@ -119,6 +122,7 @@ public class ApplicationServiceImpl implements ApplicationService {
         }
 
         Sort sort = buildSort(filter.getSortBy());
+        Pageable sortedPageable = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), sort);
 
         return applicationRepository.findAll(ApplicationSpecification.forCompanyWithFilter(
                 companyId,
@@ -127,7 +131,7 @@ public class ApplicationServiceImpl implements ApplicationService {
                 filter.getIsStarred(),
                 filter.getShortListStatus(),
                 filter.getMinAiScore()
-        ), sort).stream().map(this::toResponse).toList();
+        ), sortedPageable).map(this::toResponse);
     }
 
     private Sort buildSort(String sortBy) {
@@ -140,14 +144,13 @@ public class ApplicationServiceImpl implements ApplicationService {
     }
 
     @Override
-    public List<ApplicationResponse> getApplicationsForJob(Long jobId, Long employerId) {
+    public Page<ApplicationResponse> getApplicationsForJob(Long jobId, Long employerId, Pageable pageable) {
         JobResponse job = jobServiceClient.getJobById(jobId);
         if (!employerId.equals(job.getEmployerId())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Not authorized to view applications for this job");
         }
-        return applicationRepository.findByJobId(jobId).stream()
-                .map(this::toResponse)
-                .toList();
+        return applicationRepository.findByJobId(jobId, pageable)
+                .map(this::toResponse);
     }
 
     @Override

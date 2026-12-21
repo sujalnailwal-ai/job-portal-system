@@ -8,6 +8,8 @@ import com.example.payload.SaveJobRequest;
 import com.example.repository.SavedJobRepository;
 import com.example.service.SavedJobService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -60,17 +62,16 @@ public class SavedJobServiceImpl implements SavedJobService {
     }
 
     @Override
-    public List<SavedJobResponse> getSavedJobs(Long candidateId) {
+    public Page<SavedJobResponse> getSavedJobs(Long candidateId, Pageable pageable) {
         Map<Long, JobResponse> jobCache = new HashMap<>();
-        return repository.findByCandidateId(candidateId).stream()
+        return repository.findByCandidateId(candidateId, pageable)
                 .map(savedJob -> {
                     JobResponse job = jobCache.computeIfAbsent(
                             savedJob.getJobId(),
                             jobServiceClient::getJobByIdOrNull
                     );
                     return toResponse(savedJob, job);
-                })
-                .toList();
+                });
     }
 
     @Override

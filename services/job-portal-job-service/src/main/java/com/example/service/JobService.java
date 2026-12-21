@@ -3,8 +3,8 @@ package com.example.service;
 import com.example.dto.request.JobRequest;
 import com.example.dto.response.JobResponse;
 import com.example.payload.JobSearchRequest;
-
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface JobService {
 
@@ -12,8 +12,8 @@ public interface JobService {
 
     JobResponse getJobById(Long id) throws Exception;
 
-    List<JobResponse> getJobs(JobSearchRequest request);
-    List<JobResponse> getJobsByCompany(Long companyId);
+    Page<JobResponse> getJobs(JobSearchRequest request, Pageable pageable);
+    Page<JobResponse> getJobsByCompany(Long companyId, Pageable pageable);
 
     JobResponse updateJob(Long jobId,Long employerId,JobRequest req) throws Exception;
 
@@ -22,6 +22,6 @@ public interface JobService {
     void deleteJob(Long jobId,Long employerId) throws Exception;
 
 
-    List<JobResponse> getAllJobsAdmin();
+    Page<JobResponse> getAllJobsAdmin(Pageable pageable);
 
 }

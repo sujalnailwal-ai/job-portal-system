@@ -9,6 +9,8 @@ import com.example.dto.response.CompanyResponse;
 import com.example.service.CompanyService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -51,13 +53,15 @@ public class CompanyController {
     }
 
     @GetMapping
-    public ResponseEntity<List<CompanyResponse>> getAllCompanies(
+    public ResponseEntity<Page<CompanyResponse>> getAllCompanies(
             @RequestParam(required = false) CompanyType companyType,
             @RequestParam(required = false) CompanyStatus companyStatus,
-            @RequestParam(required = false) IndustryType industryType
+            @RequestParam(required = false) IndustryType industryType,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
             ){
         return ResponseEntity.ok(
-                companyService.getAllCompanies(companyType,companyStatus,industryType)
+                companyService.getAllCompanies(companyType, companyStatus, industryType, PageRequest.of(page, size))
         );
     }
 

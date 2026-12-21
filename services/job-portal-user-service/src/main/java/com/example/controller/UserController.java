@@ -6,6 +6,8 @@ import com.example.payload.UpdateUserRequest;
 import com.example.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -47,11 +49,13 @@ public class UserController {
     }
 
     @GetMapping("/all")
-    public ResponseEntity<List<UserResponse>> getAllUser(
-            @RequestHeader(value = "X-User-Role", required = false) String roles
+    public ResponseEntity<Page<UserResponse>> getAllUser(
+            @RequestHeader(value = "X-User-Role", required = false) String roles,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
     ){
         requireAdmin(roles);
-        return ResponseEntity.ok(UserMapper.toDtoList(userService.getAllUsers()));
+        return ResponseEntity.ok(userService.getAllUsers(PageRequest.of(page, size)).map(UserMapper::toDTO));
     }
 
     @PatchMapping("/{userId}/suspend")

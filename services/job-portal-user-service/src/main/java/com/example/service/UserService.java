@@ -4,8 +4,8 @@ package com.example.service;
 import com.example.dto.response.UserResponse;
 import com.example.model.User;
 import com.example.payload.UpdateUserRequest;
-
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface UserService {
 
@@ -13,7 +13,7 @@ public interface UserService {
 
     User getUserById(Long id) throws Exception;
 
-    List<User> getAllUsers();
+    Page<User> getAllUsers(Pageable pageable);
 
     UserResponse updateProfile(String email, UpdateUserRequest req) throws Exception;
 
