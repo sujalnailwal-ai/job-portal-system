@@ -11,17 +11,19 @@ import com.example.repository.UserRepository;
 import com.example.security.CustomUserDetailsService;
 import com.example.security.JwtProvider;
 import com.example.service.AuthService;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -35,11 +37,11 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public AuthResponse signup(SignupRequest req) throws Exception{
         if(userRepository.existsByEmail(req.getEmail())){
-            throw new Exception("User all ready Exists");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "User already exists");
         }
 
         if(req.getRole()== UserRole.ROLE_ADMIN){
-            throw new Exception("Cannot register as role ADMIN");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Cannot register as role ADMIN");
         }
 
         User user = User.builder()
@@ -55,7 +57,9 @@ public class AuthServiceImpl implements AuthService {
         User savedUser = userRepository.save(user);
 
         Authentication authentication = new UsernamePasswordAuthenticationToken(
-                user.getEmail(),user.getPassword()
+                savedUser.getEmail(),
+                null,
+                List.of(new SimpleGrantedAuthority(savedUser.getUserRole().name()))
         );
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
@@ -63,7 +67,7 @@ public class AuthServiceImpl implements AuthService {
         String jwt = jwtProvider.generateToken(authentication,savedUser.getId());
 
         AuthResponse response = new AuthResponse();
-        response.setTitle("Welcome" + savedUser.getFullName());
+        response.setTitle("Welcome " + savedUser.getFullName());
         response.setMessage("Registered Successfully");
         response.setJwt(jwt);
         response.setUser(UserMapper.toDTO(savedUser));
@@ -78,6 +82,13 @@ public class AuthServiceImpl implements AuthService {
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
         User user = userRepository.findByEmail(req.getEmail());
+        if (user == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found");
+        }
+        if (user.getUserStatus() != UserStatus.ACTIVE) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Account is " + user.getUserStatus().name().toLowerCase());
+        }
 
         String jwt = jwtProvider.generateToken(authentication,user.getId());
         user.setLastLogin(LocalDateTime.now());
@@ -99,7 +110,7 @@ public class AuthServiceImpl implements AuthService {
         UserDetails userDetails = customUserDetailsService.loadUserByUsername(email);
 
         if(!passwordEncoder.matches(password, userDetails.getPassword())){
-            throw new Exception("Invalid Password");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid password");
         }
 
         return new UsernamePasswordAuthenticationToken(userDetails,null,userDetails.getAuthorities());

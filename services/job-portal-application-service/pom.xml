@@ -11,7 +11,7 @@
 
 	<artifactId>job-portal-application-service</artifactId>
 
-	<name>job-portal-applicationn-service</name>
+	<name>job-portal-application-service</name>
 	<description>Service for managing job applications,tracking application status and maintaining application history</description>
 
 	<dependencies>

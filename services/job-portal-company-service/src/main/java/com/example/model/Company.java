@@ -34,7 +34,7 @@ public class Company {
     private String slug;
 
 
-    private String tagLing;
+    private String tagLine;
 
     private String description;
 

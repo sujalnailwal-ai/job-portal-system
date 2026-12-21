@@ -42,6 +42,7 @@ public class JobMapper {
                 .skills(skills)
                 .tags(tags)
                 .company(companyResponse)
+                .employerId(job.getEmployerId())
                 .address(loc.getAddress())
                 .city(loc.getCity())
                 .country(loc.getCountry())

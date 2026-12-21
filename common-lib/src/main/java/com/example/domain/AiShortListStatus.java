@@ -1,9 +1,9 @@
 package com.example.domain;
 
 public enum AiShortListStatus {
-    NO_SCREENED,
+    NOT_SCREENED,
     AUTO_SHORTLISTED,
     REVIEW_RECOMMENDED,
-    PENDING_REIVEW,
+    PENDING_REVIEW,
     LOW_MATCH
 }

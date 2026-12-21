@@ -10,7 +10,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Arrays;
 import java.util.List;
 
 @RestController
@@ -54,7 +56,15 @@ public class JobController {
     }
 
     @GetMapping("/admin")
-    public ResponseEntity<List<JobResponse>> getAllJobsAdmin(){
+    public ResponseEntity<List<JobResponse>> getAllJobsAdmin(
+            @RequestHeader(value = "X-User-Role", required = false) String roles
+    ){
+        boolean isAdmin = roles != null && Arrays.stream(roles.split(","))
+                .map(String::trim)
+                .anyMatch("ROLE_ADMIN"::equals);
+        if (!isAdmin) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Admin access required");
+        }
         return ResponseEntity.ok(jobService.getAllJobsAdmin());
     }
 

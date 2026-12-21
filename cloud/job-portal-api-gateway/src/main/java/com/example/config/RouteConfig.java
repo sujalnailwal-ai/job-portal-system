@@ -7,12 +7,16 @@ import org.springframework.cloud.gateway.server.mvc.handler.GatewayRouterFunctio
 import org.springframework.cloud.gateway.server.mvc.handler.HandlerFunctions;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.function.RequestPredicates;
 import org.springframework.web.servlet.function.RouterFunction;
 import org.springframework.web.servlet.function.ServerRequest;
 import org.springframework.web.servlet.function.ServerResponse;
+
+import java.util.Arrays;
 
 @Configuration
 public class RouteConfig {
@@ -24,45 +28,49 @@ public class RouteConfig {
     }
 
     @Bean
-    public RouterFunction<ServerResponse> authRoutes(){
+    public RouterFunction<ServerResponse> authRoutes() {
         return GatewayRouterFunctions.route("auth-routes")
                 .route(RequestPredicates.path("/auth/**"), HandlerFunctions.http())
                 .filter(LoadBalancerFilterFunctions.lb("job-portal-user-service"))
                 .build();
     }
 
-
     @Bean
-    public RouterFunction<ServerResponse> adminRoutes(){
+    public RouterFunction<ServerResponse> adminRoutes() {
         return GatewayRouterFunctions.route("admin-routes")
                 .route(RequestPredicates.path("/api/admin/**"), HandlerFunctions.http())
                 .filter(LoadBalancerFilterFunctions.lb("job-portal-user-service"))
                 .before(this::jwtAuthFilter)
-                .before(this::requireRole)
+                .before(this::requireAdminRole)
                 .build();
     }
 
-    private ServerRequest requireRole(ServerRequest request){
-        String roles = request.headers().firstHeader("X-User-Role");
-        if(roles==null || roles.contains("ROLE_ADMIN")){
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Access denied");
-        }
-        return request;
-    }
-
-
-
     @Bean
-    public RouterFunction<ServerResponse> userServiceRoutes(){
-        return GatewayRouterFunctions.route("user-service-routes")
-                .route(RequestPredicates.path("/api/users/**"), HandlerFunctions.http())
-                .filter(LoadBalancerFilterFunctions.lb("job-portal-user-service"))
+    @Order(1)
+    public RouterFunction<ServerResponse> jobAdminRoutes() {
+        return GatewayRouterFunctions.route("job-admin-routes")
+                .route(RequestPredicates.path("/api/jobs/admin/**"), HandlerFunctions.http())
+                .filter(LoadBalancerFilterFunctions.lb("job-portal-job-service"))
                 .before(this::jwtAuthFilter)
+                .before(this::requireAdminRole)
                 .build();
     }
 
     @Bean
-    public RouterFunction<ServerResponse> companyServiceRoutes(){
+    @Order(1)
+    public RouterFunction<ServerResponse> companyPublicRoutes() {
+        return GatewayRouterFunctions.route("company-public-routes")
+                .route(RequestPredicates.method(HttpMethod.GET)
+                                .and(RequestPredicates.path("/api/companies/**"))
+                                .and(RequestPredicates.path("/api/companies/my").negate()),
+                        HandlerFunctions.http())
+                .filter(LoadBalancerFilterFunctions.lb("job-portal-company-service"))
+                .build();
+    }
+
+    @Bean
+    @Order(2)
+    public RouterFunction<ServerResponse> companyServiceRoutes() {
         return GatewayRouterFunctions.route("company-service-routes")
                 .route(RequestPredicates.path("/api/companies/**"), HandlerFunctions.http())
                 .filter(LoadBalancerFilterFunctions.lb("job-portal-company-service"))
@@ -71,7 +79,23 @@ public class RouteConfig {
     }
 
     @Bean
-    public RouterFunction<ServerResponse> jobServiceRoutes(){
+    @Order(2)
+    public RouterFunction<ServerResponse> jobPublicRoutes() {
+        return GatewayRouterFunctions.route("job-public-routes")
+                .route(RequestPredicates.method(HttpMethod.GET)
+                                .and(RequestPredicates.path("/api/jobs/**")
+                                        .or(RequestPredicates.path("/api/job-categories/**"))
+                                        .or(RequestPredicates.path("/api/job-skills/**"))
+                                        .or(RequestPredicates.path("/api/job-tags/**")))
+                                .and(RequestPredicates.path("/api/jobs/admin/**").negate()),
+                        HandlerFunctions.http())
+                .filter(LoadBalancerFilterFunctions.lb("job-portal-job-service"))
+                .build();
+    }
+
+    @Bean
+    @Order(3)
+    public RouterFunction<ServerResponse> jobServiceRoutes() {
         return GatewayRouterFunctions.route("job-service-routes")
                 .route(RequestPredicates.path("/api/jobs/**")
                                 .or(RequestPredicates.path("/api/job-categories/**"))
@@ -84,17 +108,26 @@ public class RouteConfig {
     }
 
     @Bean
-    public RouterFunction<ServerResponse> applicationServiceRoutes(){
+    public RouterFunction<ServerResponse> userServiceRoutes() {
+        return GatewayRouterFunctions.route("user-service-routes")
+                .route(RequestPredicates.path("/api/user/**").or(RequestPredicates.path("/api/users/**")),
+                        HandlerFunctions.http())
+                .filter(LoadBalancerFilterFunctions.lb("job-portal-user-service"))
+                .before(this::jwtAuthFilter)
+                .build();
+    }
+
+    @Bean
+    public RouterFunction<ServerResponse> applicationServiceRoutes() {
         return GatewayRouterFunctions.route("application-service-routes")
-                .route(RequestPredicates.path("/api/application/**"), HandlerFunctions.http())
+                .route(RequestPredicates.path("/api/applications/**"), HandlerFunctions.http())
                 .filter(LoadBalancerFilterFunctions.lb("job-portal-application-service"))
                 .before(this::jwtAuthFilter)
                 .build();
     }
 
-
     @Bean
-    public RouterFunction<ServerResponse> resumeServiceRoutes(){
+    public RouterFunction<ServerResponse> resumeServiceRoutes() {
         return GatewayRouterFunctions.route("resume-service-routes")
                 .route(RequestPredicates.path("/api/resume/**"), HandlerFunctions.http())
                 .filter(LoadBalancerFilterFunctions.lb("job-portal-resume-service"))
@@ -103,7 +136,7 @@ public class RouteConfig {
     }
 
     @Bean
-    public RouterFunction<ServerResponse> preferenceServiceRoutes(){
+    public RouterFunction<ServerResponse> preferenceServiceRoutes() {
         return GatewayRouterFunctions.route("preference-service-routes")
                 .route(RequestPredicates.path("/api/preferences/**"), HandlerFunctions.http())
                 .filter(LoadBalancerFilterFunctions.lb("job-portal-preferences"))
@@ -112,7 +145,7 @@ public class RouteConfig {
     }
 
     @Bean
-    public RouterFunction<ServerResponse> aiServiceRoutes(){
+    public RouterFunction<ServerResponse> aiServiceRoutes() {
         return GatewayRouterFunctions.route("ai-service-routes")
                 .route(RequestPredicates.path("/api/ai/**"), HandlerFunctions.http())
                 .filter(LoadBalancerFilterFunctions.lb("job-portal-ai-service"))
@@ -120,27 +153,36 @@ public class RouteConfig {
                 .build();
     }
 
-    private ServerRequest jwtAuthFilter(ServerRequest request){
+    private ServerRequest requireAdminRole(ServerRequest request) {
+        String roles = request.headers().firstHeader("X-User-Role");
+        boolean isAdmin = roles != null && Arrays.stream(roles.split(","))
+                .map(String::trim)
+                .anyMatch("ROLE_ADMIN"::equals);
+        if (!isAdmin) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Access denied");
+        }
+        return request;
+    }
+
+    private ServerRequest jwtAuthFilter(ServerRequest request) {
         String authHeader = request.headers().firstHeader(JwtConstant.JWT_HEADER);
 
-        if(authHeader==null || !authHeader.startsWith(JwtConstant.TOKEN_PREFIX)){
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"missing or invalid Authorization header");
+        if (authHeader == null || !authHeader.startsWith(JwtConstant.TOKEN_PREFIX)) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "missing or invalid Authorization header");
         }
-        String token = authHeader.substring(JwtConstant.TOKEN_PREFIX.length());
-        if(!jwtUtil.isTokenValid(token)){
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"invalid or Expired Authorization token");
+        String token = authHeader.substring(JwtConstant.TOKEN_PREFIX.length()).trim();
+        if (!jwtUtil.isTokenValid(token)) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "invalid or Expired Authorization token");
         }
-        String email = jwtUtil
-                .extractEmail(token);
+        String email = jwtUtil.extractEmail(token);
         String authorities = jwtUtil.extractAuthorities(token);
         Long id = jwtUtil.extractUserId(token);
         return ServerRequest.from(request)
-                .header("X-User-Id",String.valueOf(id))
-                .header("X-User-Email",email)
-                .header("X-User-Role",authorities)
+                .headers(headers -> {
+                    headers.set("X-User-Id", String.valueOf(id));
+                    headers.set("X-User-Email", email != null ? email : "");
+                    headers.set("X-User-Role", authorities != null ? authorities : "");
+                })
                 .build();
-
     }
-
-    
 }

@@ -16,7 +16,10 @@ import com.example.service.ResumeService;
 import com.example.service.ResumeSkillService;
 import com.example.service.WorkExperienceService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -37,6 +40,7 @@ public class ResumeServiceImpl implements ResumeService {
 
 
     @Override
+    @Transactional
     public ResumeResponse createResume(Long candidateId, CreateResumeRequest request) {
         if (Boolean.TRUE.equals(request.getIsDefault())){
             resumeRepository.findByCandidateIdAndIsDefaultTrue(candidateId)
@@ -123,6 +127,7 @@ public class ResumeServiceImpl implements ResumeService {
     }
 
     @Override
+    @Transactional
     public ResumeResponse setDefault(Long resumeId, Long candidateId) throws Exception {
         Resume resume = getResumeEntityById(resumeId);
         assertOwner(resume,candidateId);
@@ -139,6 +144,7 @@ public class ResumeServiceImpl implements ResumeService {
     }
 
     @Override
+    @Transactional
     public void deleteResume(Long resumeId, Long candidateId) throws Exception {
         Resume resume = getResumeEntityById(resumeId);
         assertOwner(resume,candidateId);
@@ -151,8 +157,12 @@ public class ResumeServiceImpl implements ResumeService {
 
     @Override
     public Resume getResumeEntityById(Long resumeId) throws Exception {
-        return resumeRepository.findById(resumeId).orElseThrow(
-                ()-> new Exception("Resume not Found"));
+        Resume resume = resumeRepository.findById(resumeId).orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Resume not found"));
+        if (!Boolean.TRUE.equals(resume.getIsActive())) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Resume not found");
+        }
+        return resume;
     }
 
 
@@ -174,7 +184,7 @@ public class ResumeServiceImpl implements ResumeService {
 
     private void assertOwner(Resume resume, Long candidateId) throws Exception {
         if(!resume.getCandidateId().equals(candidateId)){
-            throw new Exception("Resume not found by id");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Not authorized to access this resume");
         }
     }
 

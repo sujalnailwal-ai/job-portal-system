@@ -12,6 +12,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+import java.util.Arrays;
 import java.util.List;
 
 
@@ -71,18 +73,31 @@ public class CompanyController {
 
     @PatchMapping("/{id}/verify")
     public ResponseEntity<CompanyResponse> verifyCompany(
-            @PathVariable("id") Long companyId
+            @PathVariable("id") Long companyId,
+            @RequestHeader(value = "X-User-Role", required = false) String roles
     ) throws Exception{
+        requireAdmin(roles);
         return ResponseEntity
                 .ok(companyService.verifyCompany(companyId));
     }
 
     @PatchMapping("/{id}/deactivate")
     public ResponseEntity<CompanyResponse> deactivate(
-            @PathVariable("id") Long companyId
+            @PathVariable("id") Long companyId,
+            @RequestHeader(value = "X-User-Role", required = false) String roles
     ) throws Exception{
+        requireAdmin(roles);
         return ResponseEntity
                 .ok(companyService.deactivateCompany(companyId));
+    }
+
+    private void requireAdmin(String roles) {
+        boolean isAdmin = roles != null && Arrays.stream(roles.split(","))
+                .map(String::trim)
+                .anyMatch("ROLE_ADMIN"::equals);
+        if (!isAdmin) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Admin access required");
+        }
     }
 
     @DeleteMapping("/{id}")

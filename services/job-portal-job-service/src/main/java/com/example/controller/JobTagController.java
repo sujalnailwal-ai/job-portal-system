@@ -10,7 +10,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Arrays;
 import java.util.List;
 
 @RestController
@@ -23,8 +25,10 @@ public class JobTagController {
 
     @PostMapping
     public ResponseEntity<JobTagResponse> createJobTag(
+            @RequestHeader(value = "X-User-Role", required = false) String roles,
             @RequestBody @Valid JobTagRequest req
             ) throws Exception {
+        requireAdmin(roles);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(jobTagService.createTag(req));
     }
@@ -44,21 +48,34 @@ public class JobTagController {
     @PutMapping("/{id}")
     public ResponseEntity<JobTagResponse> updateTag(
             @PathVariable("id") Long id,
+            @RequestHeader(value = "X-User-Role", required = false) String roles,
             @RequestBody @Valid JobTagRequest request
     ) throws Exception {
+        requireAdmin(roles);
         return ResponseEntity.ok(jobTagService.updateTag(id,request));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse> deleteTag(
-            @PathVariable("id") Long id
+            @PathVariable("id") Long id,
+            @RequestHeader(value = "X-User-Role", required = false) String roles
     ) throws Exception {
+        requireAdmin(roles);
         jobTagService.deleteTag(id);
         return ResponseEntity.ok(
                 new ApiResponse(
                         "Job Tag Deleted successfully",true
                 )
         );
+    }
+
+    private void requireAdmin(String roles) {
+        boolean isAdmin = roles != null && Arrays.stream(roles.split(","))
+                .map(String::trim)
+                .anyMatch("ROLE_ADMIN"::equals);
+        if (!isAdmin) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Admin access required");
+        }
     }
 
 

@@ -20,8 +20,6 @@ public class CompanyRequest {
     @NotBlank(message = "Company name is required")
     private String name;
 
-
-
     private String tagLine;
     private String description;
     private String logoUrl;

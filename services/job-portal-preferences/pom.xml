@@ -11,7 +11,7 @@
 
 	<artifactId>job-portal-preferences</artifactId>
 
-	<name>job-portal-preferrence-services</name>
+	<name>job-portal-preferences</name>
 	<description>Service for managing candidate job preference</description>
 
 	<dependencies>

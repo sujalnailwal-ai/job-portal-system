@@ -33,9 +33,10 @@ public class ApplicationController {
 
     @GetMapping("/{id}")
     public ResponseEntity<ApplicationResponse> getApplicationById(
-            @PathVariable("id") Long id
+            @PathVariable("id") Long id,
+            @RequestHeader("X-User-Id") Long requesterId
     ) throws Exception {
-        return ResponseEntity.ok(applicationService.getApplicationById(id));
+        return ResponseEntity.ok(applicationService.getApplicationById(id, requesterId));
     }
 
     @GetMapping("/my")
@@ -48,16 +49,18 @@ public class ApplicationController {
     @GetMapping("/company/{companyId}")
     public ResponseEntity<List<ApplicationResponse>> getApplicationsForCompany(
             @PathVariable("companyId") Long companyId,
+            @RequestHeader("X-User-Id") Long employerId,
             @ModelAttribute CompanyApplicationFilterRequest req
             ) {
-        return ResponseEntity.ok(applicationService.getApplicationsForCompany(companyId,req));
+        return ResponseEntity.ok(applicationService.getApplicationsForCompany(companyId, employerId, req));
     }
 
     @GetMapping("/job/{jobId}")
     public ResponseEntity<List<ApplicationResponse>> getApplicationsForJob(
-            @PathVariable("jobId") Long jobId
+            @PathVariable("jobId") Long jobId,
+            @RequestHeader("X-User-Id") Long employerId
     ) {
-        return ResponseEntity.ok(applicationService.getApplicationsForJob(jobId));
+        return ResponseEntity.ok(applicationService.getApplicationsForJob(jobId, employerId));
     }
 
     @PatchMapping("/{id}/status")
@@ -84,6 +87,14 @@ public class ApplicationController {
             @RequestHeader("X-User-Id") Long employerId
     ) throws Exception {
         return ResponseEntity.ok(applicationService.toggleStar(id, employerId));
+    }
+
+    @PostMapping("/{id}/rescreen")
+    public ResponseEntity<ApplicationResponse> rescreenApplication(
+            @PathVariable("id") Long id,
+            @RequestHeader("X-User-Id") Long employerId
+    ) throws Exception {
+        return ResponseEntity.ok(applicationService.rescreenApplication(id, employerId));
     }
 
     @DeleteMapping("/{id}")

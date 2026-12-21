@@ -17,7 +17,13 @@ import java.time.LocalDateTime;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "applications")
+@Table(
+        name = "applications",
+        uniqueConstraints = @UniqueConstraint(
+                name = "uk_application_candidate_job",
+                columnNames = {"candidateId", "jobId"}
+        )
+)
 public class Application {
 
     @Id
@@ -40,18 +46,22 @@ public class Application {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
+    @Builder.Default
     private ApplicationStatus status = ApplicationStatus.PENDING;
 
+    @Column(columnDefinition = "TEXT")
     private String coverLetter;
 
     private BigDecimal expectedSalary;
 
     private LocalDate availableFrom;
 
+    @Builder.Default
     private Boolean isStarred = false;
 
     private Integer aiScore;
 
+    @Enumerated(EnumType.STRING)
     private AiShortListStatus aiShortListStatus;
 
 

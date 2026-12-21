@@ -8,7 +8,9 @@ import com.example.payload.UpdateUserRequest;
 import com.example.repository.UserRepository;
 import com.example.service.UserService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -23,14 +25,15 @@ public class UserServiceImpl implements UserService {
     public User getUserByEmail(String email) throws Exception {
         User user = userRepository.findByEmail(email);
         if(user==null){
-            throw new Exception("Not Found");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found");
         }
         return user;
     }
 
     @Override
     public User getUserById(Long id) throws Exception {
-        return userRepository.findById(id).orElseThrow(()-> new Exception("User Not Found"));
+        return userRepository.findById(id)
+                .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
     }
 
     @Override

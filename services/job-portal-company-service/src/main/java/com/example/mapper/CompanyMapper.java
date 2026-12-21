@@ -21,7 +21,7 @@ public class CompanyMapper {
                 .id(company.getId())
                 .name(company.getName())
                 .slug(company.getSlug())
-                .tagLine(company.getTagLing())
+                .tagLine(company.getTagLine())
                 .description(company.getDescription())
                 .logoUrl(company.getLogoUrl())
                 .coverImageUrl(company.getCoverImageUrl())

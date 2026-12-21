@@ -10,7 +10,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Arrays;
 import java.util.List;
 
 @RestController
@@ -22,8 +24,10 @@ public class JobSkillController {
 
     @PostMapping
     public ResponseEntity<JobSkillResponse> createSkill(
+            @RequestHeader(value = "X-User-Role", required = false) String roles,
             @RequestBody @Valid JobSkillRequest request
             ) throws Exception {
+        requireAdmin(roles);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(jobSkillService.createSkill(request));
     }
@@ -44,17 +48,30 @@ public class JobSkillController {
     @PutMapping("/{id}")
     public ResponseEntity<JobSkillResponse> updateSkill(
             @PathVariable("id") Long id,
+            @RequestHeader(value = "X-User-Role", required = false) String roles,
             @RequestBody @Valid JobSkillRequest request
     ) throws Exception {
+        requireAdmin(roles);
         return ResponseEntity.ok(jobSkillService.updateSkill(id,request));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse> deleteSkill(
-            @PathVariable("id") Long id
+            @PathVariable("id") Long id,
+            @RequestHeader(value = "X-User-Role", required = false) String roles
     ) throws Exception {
+        requireAdmin(roles);
         jobSkillService.deleteSkill(id);
         return ResponseEntity.ok(new ApiResponse("Skill Deleted Successfully",true));
+    }
+
+    private void requireAdmin(String roles) {
+        boolean isAdmin = roles != null && Arrays.stream(roles.split(","))
+                .map(String::trim)
+                .anyMatch("ROLE_ADMIN"::equals);
+        if (!isAdmin) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Admin access required");
+        }
     }
 
 

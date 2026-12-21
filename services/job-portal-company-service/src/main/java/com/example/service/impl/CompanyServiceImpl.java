@@ -1,5 +1,6 @@
 package com.example.service.impl;
 
+import com.example.client.UserServiceClient;
 import com.example.domain.CompanyStatus;
 import com.example.domain.CompanyType;
 import com.example.domain.IndustryType;
@@ -13,7 +14,9 @@ import com.example.repository.CompanyRepository;
 import com.example.service.CompanyService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,18 +28,20 @@ public class CompanyServiceImpl implements CompanyService {
 
 
     private final CompanyRepository companyRepository;
+    private final UserServiceClient userServiceClient;
 
     @Override
     public CompanyResponse createCompany(Long ownerId, CompanyRequest req) throws Exception {
+        userServiceClient.getActiveUserById(ownerId);
         if (companyRepository.existsByOwnerId(ownerId)){
-            throw new Exception("Already Registered Company Only One Company Allowed");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Already Registered Company Only One Company Allowed");
         }
         if(companyRepository.existsByName(req.getName())){
-            throw new Exception("Company already exist with this name");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Company already exist with this name");
         }
         if (req.getRegistrationNumber()!=null&&
                 companyRepository.existsByRegistrationNumber(req.getRegistrationNumber())){
-            throw new Exception("Company already exist with this registration Num");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Company already exist with this registration Num");
         }
 
         String slug = generateUniqueSlug(req.getName());
@@ -46,7 +51,7 @@ public class CompanyServiceImpl implements CompanyService {
                 .email(req.getEmail())
                 .phone(req.getPhone())
                 .slug(slug)
-                .tagLing(req.getTagLine())
+                .tagLine(req.getTagLine())
                 .description(req.getDescription())
                 .logoUrl(req.getLogoUrl())
                 .coverImageUrl(req.getCoverImageUrl())
@@ -55,7 +60,7 @@ public class CompanyServiceImpl implements CompanyService {
                 .companySize(req.getCompanySize())
                 .companyType(req.getCompanyType())
                 .industryType(req.getIndustryType())
-                .companyStatus(req.getCompanyStatus())
+                .companyStatus(CompanyStatus.PENDING_VERIFICATION)
                 .registrationNumber(req.getRegistrationNumber())
                 .ownerId(ownerId)
                 .socialLinks(mapSocialLinks(req.getSocialLinks()))
@@ -81,8 +86,10 @@ public class CompanyServiceImpl implements CompanyService {
 
     private String generateUniqueSlug(String name) {
         String base = name.toLowerCase()
-                .replaceAll("[^a-z0-9\\s-]","")
-                .trim().replaceAll("[\\s-]","-");
+                .replaceAll("[^a-z0-9\\s-]", "")
+                .trim()
+                .replaceAll("[\\s-]+", "-")
+                .replaceAll("^-+|-+$", "");
         if(!companyRepository.existsBySlug(base)){
             return base;
         }
@@ -102,7 +109,7 @@ public class CompanyServiceImpl implements CompanyService {
     @Override
     public CompanyResponse getMyCompany(Long ownerId) throws Exception {
         Company company = companyRepository.findByOwnerId(ownerId).orElseThrow(()->
-            new Exception("Company Not Found")
+            new ResponseStatusException(HttpStatus.NOT_FOUND, "Company Not Found")
         );
 
         return CompanyMapper.toResponse(company);
@@ -123,25 +130,26 @@ public class CompanyServiceImpl implements CompanyService {
                                          Long companyId,
                                          CompanyRequest companyRequest) throws Exception {
         Company company = getCompanyEntityById(companyId);
+        assertOwner(company, ownerId);
         if(!company.getName().equals(companyRequest.getName())&&
-        companyRepository.getByName(companyRequest.getName())){
-            throw new Exception("Company name already exist");
+        companyRepository.existsByName(companyRequest.getName())){
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Company name already exist");
         }
-        if (companyRequest.getRegistrationNumber()!=null&&
-        companyRepository.existsByRegistrationNumber(companyRequest.getRegistrationNumber())){
-            throw new Exception("Choose a different registration number");
+        if (companyRequest.getRegistrationNumber()!=null
+                && !companyRequest.getRegistrationNumber().equals(company.getRegistrationNumber())
+                && companyRepository.existsByRegistrationNumber(companyRequest.getRegistrationNumber())){
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Choose a different registration number");
         }
         company.setName(companyRequest.getName());
-        company.setTagLing(companyRequest.getTagLine());
+        company.setTagLine(companyRequest.getTagLine());
         company.setDescription(companyRequest.getDescription());
         company.setLogoUrl(companyRequest.getLogoUrl());
         company.setCoverImageUrl(companyRequest.getCoverImageUrl());
-        company.setWebsite(company.getWebsite());
+        company.setWebsite(companyRequest.getWebsite());
         company.setEmail(companyRequest.getEmail());
         company.setPhone(companyRequest.getPhone());
         company.setFoundedYear(companyRequest.getFoundedYear());
         company.setCompanySize(companyRequest.getCompanySize());
-        company.setCompanyStatus(companyRequest.getCompanyStatus());
         company.setCompanyType(companyRequest.getCompanyType());
         company.setIndustryType(companyRequest.getIndustryType());
         company.setRegistrationNumber(companyRequest.getRegistrationNumber());
@@ -156,6 +164,7 @@ public class CompanyServiceImpl implements CompanyService {
         Company company=getCompanyEntityById(companyId);
 
         company.setVerified(true);
+        company.setCompanyStatus(CompanyStatus.ACTIVE);
 
         return CompanyMapper.toResponse(companyRepository.save(company));
 
@@ -174,7 +183,7 @@ public class CompanyServiceImpl implements CompanyService {
 
     private void assertOwner(Company company, Long ownerId) throws Exception {
         if(!company.getOwnerId().equals(ownerId)){
-            throw new Exception("you are not the owner");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "you are not the owner");
         }
     }
 
@@ -192,6 +201,6 @@ public class CompanyServiceImpl implements CompanyService {
     @Override
     public Company getCompanyEntityById(Long id) throws Exception {
         return companyRepository.findById(id).orElseThrow(()->
-                new Exception("Company not found"));
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Company not found"));
     }
 }

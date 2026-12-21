@@ -1,14 +1,20 @@
 package com.example.service.impl;
 
+import com.example.client.JobServiceClient;
+import com.example.dto.response.JobResponse;
 import com.example.dto.response.SavedJobResponse;
 import com.example.model.SavedJob;
 import com.example.payload.SaveJobRequest;
 import com.example.repository.SavedJobRepository;
 import com.example.service.SavedJobService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 
 @Service
@@ -16,35 +22,38 @@ import java.util.List;
 public class SavedJobServiceImpl implements SavedJobService {
 
     private final SavedJobRepository repository;
+    private final JobServiceClient jobServiceClient;
 
 
     @Override
     @Transactional
     public SavedJobResponse saveJob(Long candidateId, SaveJobRequest req) {
         if (req == null || req.getJobId() == null) {
-            throw new IllegalArgumentException("Job id is required");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Job id is required");
         }
 
         if (repository.existsByCandidateIdAndJobId(candidateId, req.getJobId())) {
-            throw new IllegalStateException("Job already saved");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Job already saved");
         }
+
+        JobResponse job = jobServiceClient.getJobById(req.getJobId());
 
         SavedJob savedJob = SavedJob.builder()
                 .candidateId(candidateId)
                 .jobId(req.getJobId())
                 .build();
 
-        return toResponse(repository.save(savedJob));
+        return toResponse(repository.save(savedJob), job);
     }
 
     @Override
     @Transactional
     public void unSaveJob(Long candidateId, Long savedJobId) {
         SavedJob savedJob = repository.findById(savedJobId)
-                .orElseThrow(() -> new IllegalArgumentException("Saved job not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Saved job not found"));
 
         if (!savedJob.getCandidateId().equals(candidateId)) {
-            throw new IllegalArgumentException("Saved job not found");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Not authorized to delete this saved job");
         }
 
         repository.delete(savedJob);
@@ -52,8 +61,15 @@ public class SavedJobServiceImpl implements SavedJobService {
 
     @Override
     public List<SavedJobResponse> getSavedJobs(Long candidateId) {
+        Map<Long, JobResponse> jobCache = new HashMap<>();
         return repository.findByCandidateId(candidateId).stream()
-                .map(this::toResponse)
+                .map(savedJob -> {
+                    JobResponse job = jobCache.computeIfAbsent(
+                            savedJob.getJobId(),
+                            jobServiceClient::getJobByIdOrNull
+                    );
+                    return toResponse(savedJob, job);
+                })
                 .toList();
     }
 
@@ -62,11 +78,12 @@ public class SavedJobServiceImpl implements SavedJobService {
         return repository.existsByCandidateIdAndJobId(candidateId, jobId);
     }
 
-    private SavedJobResponse toResponse(SavedJob savedJob) {
+    private SavedJobResponse toResponse(SavedJob savedJob, JobResponse job) {
         return SavedJobResponse.builder()
                 .id(savedJob.getId())
                 .candidateId(savedJob.getCandidateId())
                 .jobId(savedJob.getJobId())
+                .job(job)
                 .savedAt(savedJob.getSavedAt())
                 .build();
     }

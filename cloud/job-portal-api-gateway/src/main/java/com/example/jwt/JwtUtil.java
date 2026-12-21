@@ -3,13 +3,21 @@ package com.example.jwt;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
+import java.nio.charset.StandardCharsets;
 
 @Service
 public class JwtUtil {
-    private final SecretKey secretKey = Keys.hmacShaKeyFor((JwtConstant.SECRET_KEY.getBytes()));
+    private final SecretKey secretKey;
+
+    public JwtUtil(
+            @Value("${jwt.secret:${JWT_SECRET:dev-only-jwt-secret-change-in-production-32-bytes}}") String secret
+    ) {
+        this.secretKey = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+    }
 
     public Claims extractAllClaims(String token){
         return Jwts.parser()

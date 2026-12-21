@@ -4,10 +4,14 @@ import com.example.dto.response.UserResponse;
 import com.example.mapper.UserMapper;
 import com.example.payload.UpdateUserRequest;
 import com.example.service.UserService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Arrays;
 import java.util.List;
 
 @RestController
@@ -29,7 +33,7 @@ public class UserController {
     @PutMapping("/profile")
     public ResponseEntity<UserResponse> updateProfile(
             @RequestHeader("X-USER-EMAIL") String email,
-            @RequestBody UpdateUserRequest req
+            @RequestBody @Valid UpdateUserRequest req
             ) throws Exception{
         return ResponseEntity.ok(userService.updateProfile(email,req));
     }
@@ -43,29 +47,47 @@ public class UserController {
     }
 
     @GetMapping("/all")
-    public ResponseEntity<List<UserResponse>> getAllUser(){
+    public ResponseEntity<List<UserResponse>> getAllUser(
+            @RequestHeader(value = "X-User-Role", required = false) String roles
+    ){
+        requireAdmin(roles);
         return ResponseEntity.ok(UserMapper.toDtoList(userService.getAllUsers()));
     }
 
     @PatchMapping("/{userId}/suspend")
     public ResponseEntity<UserResponse> suspendUser(
-            @PathVariable("userId") Long id
+            @PathVariable("userId") Long id,
+            @RequestHeader(value = "X-User-Role", required = false) String roles
     )throws Exception {
+        requireAdmin(roles);
         return ResponseEntity.ok(userService.suspendUser(id));
     }
 
     @PatchMapping("/{userId}/activate")
     public ResponseEntity<UserResponse> activateUser(
-            @PathVariable("userId") Long id
+            @PathVariable("userId") Long id,
+            @RequestHeader(value = "X-User-Role", required = false) String roles
     )throws Exception {
+        requireAdmin(roles);
         return ResponseEntity.ok(userService.activateUser(id));
     }
 
     @DeleteMapping("/{userId}/delete")
     public ResponseEntity<UserResponse> deleteUser(
-            @PathVariable("userId") Long id
+            @PathVariable("userId") Long id,
+            @RequestHeader(value = "X-User-Role", required = false) String roles
     )throws Exception {
+        requireAdmin(roles);
         return ResponseEntity.ok(userService.deleteUser(id));
+    }
+
+    private void requireAdmin(String roles) {
+        boolean isAdmin = roles != null && Arrays.stream(roles.split(","))
+                .map(String::trim)
+                .anyMatch("ROLE_ADMIN"::equals);
+        if (!isAdmin) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Admin access required");
+        }
     }
 
 

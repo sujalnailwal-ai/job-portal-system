@@ -2,11 +2,13 @@ package com.example.security;
 
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
+import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.Date;
 import java.util.HashSet;
@@ -15,7 +17,13 @@ import java.util.Set;
 @Service
 public class JwtProvider {
 
-    private final SecretKey secretKey = Keys.hmacShaKeyFor(JwtConstant.SECRET_KEY.getBytes());
+    private final SecretKey secretKey;
+
+    public JwtProvider(
+            @Value("${jwt.secret:${JWT_SECRET:dev-only-jwt-secret-change-in-production-32-bytes}}") String secret
+    ) {
+        this.secretKey = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+    }
 
     public String generateToken(Authentication authentication , Long userId){
         Collection<? extends GrantedAuthority> authorities = authentication.getAuthorities();

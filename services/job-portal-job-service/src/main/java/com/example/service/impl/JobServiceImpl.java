@@ -1,5 +1,6 @@
 package com.example.service.impl;
 
+import com.example.client.CompanyServiceClient;
 import com.example.domain.JobStatus;
 import com.example.dto.request.JobRequest;
 import com.example.dto.response.CompanyResponse;
@@ -19,11 +20,15 @@ import com.example.service.JobService;
 import com.example.service.JobSkillService;
 import com.example.service.JobTagService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 @Service
@@ -34,6 +39,7 @@ public class JobServiceImpl implements JobService {
     private final JobCategoryService jobCategoryService;
     private final JobSkillService jobSkillService;
     private final JobTagService jobTagService;
+    private final CompanyServiceClient companyServiceClient;
 
     @Override
     public JobResponse createJob(Long employerId, JobRequest req) throws Exception {
@@ -49,7 +55,7 @@ public class JobServiceImpl implements JobService {
                 Collections.emptySet();
 
 
-        Long companyId=1L;
+        Long companyId = companyServiceClient.getMyCompany(employerId).getId();
         Job job = Job.builder()
                 .title(req.getTitle())
                 .description(req.getDescription())
@@ -77,30 +83,33 @@ public class JobServiceImpl implements JobService {
 
     @Override
     public JobResponse getJobById(Long id) throws Exception {
-        Job job = jobRepository.findById(id).orElseThrow(()-> new Exception("Job not found"));
+        Job job = jobRepository.findById(id)
+                .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "Job not found"));
         return convertToResponse(job);
     }
 
     @Override
     public List<JobResponse> getJobs(JobSearchRequest request) {
         List<Job> jobs = jobRepository.findAll(JobSpecification.build(request));
-        return jobs.stream().map(
-                this::convertToResponse
-        ).toList();
+        return convertListToResponse(jobs);
     }
 
     @Override
     public List<JobResponse> getJobsByCompany(Long companyId) {
         List<Job> jobs = jobRepository.findByCompanyId(companyId);
-        return jobs.stream().map(
-                this::convertToResponse
-        ).toList();
+        if (jobs.isEmpty()) {
+            return Collections.emptyList();
+        }
+        CompanyResponse company = companyServiceClient.getCompanyByIdOrStub(companyId);
+        return jobs.stream()
+                .map(job -> JobMapper.toResponse(job, company))
+                .toList();
     }
 
     @Override
     public JobResponse updateJob(Long jobId, Long employerId, JobRequest req) throws Exception {
         Job job = jobRepository.findById(jobId).orElseThrow(()->
-                new Exception("Job not found"));
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Job not found"));
         assertEmployer(job,employerId);
         JobCategory category =jobCategoryService.getCategoryEntityById(req.getCategoryId());
         Set<JobSkill> skills =req.getSkillIds()!=null?
@@ -135,10 +144,10 @@ public class JobServiceImpl implements JobService {
     @Override
     public JobResponse publishJob(Long jobId, Long employerId) throws Exception {
         Job job = jobRepository.findById(jobId).orElseThrow(()->
-                new Exception("Job not found"));
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Job not found"));
         assertEmployer(job,employerId);
         if (job.getJobStatus()==JobStatus.CLOSED||job.getJobStatus()==JobStatus.EXPIRED){
-            throw new Exception("Job is Expired or Expired");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Job is closed or expired");
         }
         job.setJobStatus(JobStatus.OPEN);
         job.setPublishedAt(LocalDateTime.now());
@@ -149,7 +158,7 @@ public class JobServiceImpl implements JobService {
     @Override
     public JobResponse closeJob(Long jobId, Long employerId) throws Exception {
         Job job = jobRepository.findById(jobId).orElseThrow(()->
-                new Exception("Job not found"));
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Job not found"));
         assertEmployer(job,employerId);
 
         job.setJobStatus(JobStatus.CLOSED);
@@ -161,7 +170,7 @@ public class JobServiceImpl implements JobService {
     @Override
     public void deleteJob(Long jobId, Long employerId) throws Exception {
         Job job = jobRepository.findById(jobId).orElseThrow(()->
-                new Exception("Job not found"));
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Job not found"));
         assertEmployer(job,employerId);
         jobRepository.delete(job);
 
@@ -169,8 +178,19 @@ public class JobServiceImpl implements JobService {
 
     @Override
     public List<JobResponse> getAllJobsAdmin() {
-        return jobRepository.findAll().stream()
-                .map(this::convertToResponse)
+        return convertListToResponse(jobRepository.findAll());
+    }
+
+    private List<JobResponse> convertListToResponse(List<Job> jobs) {
+        Map<Long, CompanyResponse> companyCache = new HashMap<>();
+        return jobs.stream()
+                .map(job -> {
+                    CompanyResponse company = companyCache.computeIfAbsent(
+                            job.getCompanyId(),
+                            companyServiceClient::getCompanyByIdOrStub
+                    );
+                    return JobMapper.toResponse(job, company);
+                })
                 .toList();
     }
 
@@ -180,8 +200,8 @@ public class JobServiceImpl implements JobService {
 
 
     private JobResponse convertToResponse(Job savedJob) {
-        CompanyResponse res = CompanyResponse.builder().id(savedJob.getCompanyId()).build();
-        return JobMapper.toResponse(savedJob,res);
+        CompanyResponse res = companyServiceClient.getCompanyByIdOrStub(savedJob.getCompanyId());
+        return JobMapper.toResponse(savedJob, res);
     }
 
     private SalaryRange buildSalaryrange(JobRequest req) {
@@ -203,7 +223,7 @@ public class JobServiceImpl implements JobService {
 
     private void assertEmployer(Job job, Long employerId) throws Exception {
         if (!job.getEmployerId().equals(employerId)){
-            throw new Exception("You are not the owner");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not the owner");
         }
     }
 }
