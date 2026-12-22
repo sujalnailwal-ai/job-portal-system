@@ -74,6 +74,7 @@ public class JobServiceImpl implements JobService {
                 .salaryRange(buildSalaryrange(req))
                 .jobType(req.getJobType())
                 .workMode(req.getWorkMode())
+                .jobStatus(JobStatus.DRAFT)
                 .experienceLevel(req.getExperienceLevel())
                 .openings(req.getOpenings()!=null ? req.getOpenings() : 1)
                 .applicationDeadLine(req.getApplicationDeadline())

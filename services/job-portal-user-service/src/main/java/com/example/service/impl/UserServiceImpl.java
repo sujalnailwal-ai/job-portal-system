@@ -25,7 +25,8 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public User getUserByEmail(String email) throws Exception {
-        User user = userRepository.findByEmail(email);
+        String normalizedEmail = email == null ? "" : email.trim().toLowerCase();
+        User user = userRepository.findByEmailIgnoreCase(normalizedEmail);
         if(user==null){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found");
         }

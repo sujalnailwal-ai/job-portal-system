@@ -32,6 +32,7 @@ public class RouteConfig {
         return GatewayRouterFunctions.route("auth-routes")
                 .route(RequestPredicates.path("/auth/**"), HandlerFunctions.http())
                 .filter(LoadBalancerFilterFunctions.lb("job-portal-user-service"))
+                .before(this::stripIdentityHeaders)
                 .build();
     }
 
@@ -49,7 +50,8 @@ public class RouteConfig {
     @Order(1)
     public RouterFunction<ServerResponse> jobAdminRoutes() {
         return GatewayRouterFunctions.route("job-admin-routes")
-                .route(RequestPredicates.path("/api/jobs/admin/**"), HandlerFunctions.http())
+                .route(RequestPredicates.path("/api/jobs/admin/**").or(RequestPredicates.path("/api/jobs/admin")),
+                        HandlerFunctions.http())
                 .filter(LoadBalancerFilterFunctions.lb("job-portal-job-service"))
                 .before(this::jwtAuthFilter)
                 .before(this::requireAdminRole)
@@ -65,6 +67,7 @@ public class RouteConfig {
                                 .and(RequestPredicates.path("/api/companies/my").negate()),
                         HandlerFunctions.http())
                 .filter(LoadBalancerFilterFunctions.lb("job-portal-company-service"))
+                .before(this::optionalJwtAuthFilter)
                 .build();
     }
 
@@ -87,9 +90,11 @@ public class RouteConfig {
                                         .or(RequestPredicates.path("/api/job-categories/**"))
                                         .or(RequestPredicates.path("/api/job-skills/**"))
                                         .or(RequestPredicates.path("/api/job-tags/**")))
-                                .and(RequestPredicates.path("/api/jobs/admin/**").negate()),
+                                .and(RequestPredicates.path("/api/jobs/admin/**").negate())
+                                .and(RequestPredicates.path("/api/jobs/admin").negate()),
                         HandlerFunctions.http())
                 .filter(LoadBalancerFilterFunctions.lb("job-portal-job-service"))
+                .before(this::stripIdentityHeaders)
                 .build();
     }
 
@@ -164,6 +169,43 @@ public class RouteConfig {
         return request;
     }
 
+    private ServerRequest stripIdentityHeaders(ServerRequest request) {
+        // Prevent clients from spoofing internal identity headers on routes that do not
+        // go through JWT validation.
+        return ServerRequest.from(request)
+                .headers(headers -> {
+                    headers.remove("X-User-Id");
+                    headers.remove("X-User-Email");
+                    headers.remove("X-User-Role");
+                })
+                .build();
+    }
+
+    private ServerRequest optionalJwtAuthFilter(ServerRequest request) {
+        String authHeader = request.headers().firstHeader(JwtConstant.JWT_HEADER);
+        if (authHeader == null || !authHeader.startsWith(JwtConstant.TOKEN_PREFIX)) {
+            return stripIdentityHeaders(request);
+        }
+        String token = authHeader.substring(JwtConstant.TOKEN_PREFIX.length()).trim();
+        if (!jwtUtil.isTokenValid(token)) {
+            // Treat invalid tokens on public endpoints as anonymous instead of failing the request.
+            return stripIdentityHeaders(request);
+        }
+        String email = jwtUtil.extractEmail(token);
+        String authorities = jwtUtil.extractAuthorities(token);
+        Long id = jwtUtil.extractUserId(token);
+        return ServerRequest.from(request)
+                .headers(headers -> {
+                    headers.remove("X-User-Id");
+                    headers.remove("X-User-Email");
+                    headers.remove("X-User-Role");
+                    headers.set("X-User-Id", String.valueOf(id));
+                    headers.set("X-User-Email", email != null ? email : "");
+                    headers.set("X-User-Role", authorities != null ? authorities : "");
+                })
+                .build();
+    }
+
     private ServerRequest jwtAuthFilter(ServerRequest request) {
         String authHeader = request.headers().firstHeader(JwtConstant.JWT_HEADER);
 
@@ -179,6 +221,10 @@ public class RouteConfig {
         Long id = jwtUtil.extractUserId(token);
         return ServerRequest.from(request)
                 .headers(headers -> {
+                    // Overwrite any inbound identity headers with trusted JWT-derived values.
+                    headers.remove("X-User-Id");
+                    headers.remove("X-User-Email");
+                    headers.remove("X-User-Role");
                     headers.set("X-User-Id", String.valueOf(id));
                     headers.set("X-User-Email", email != null ? email : "");
                     headers.set("X-User-Role", authorities != null ? authorities : "");

@@ -57,11 +57,18 @@ public class CompanyController {
             @RequestParam(required = false) CompanyType companyType,
             @RequestParam(required = false) CompanyStatus companyStatus,
             @RequestParam(required = false) IndustryType industryType,
+            @RequestHeader(value = "X-User-Role", required = false) String roles,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
             ){
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        boolean isAdmin = roles != null && Arrays.stream(roles.split(","))
+                .map(String::trim)
+                .anyMatch("ROLE_ADMIN"::equals);
+        // Public listings should only expose active companies. Admins may filter explicitly.
+        CompanyStatus effectiveStatus = isAdmin ? companyStatus : CompanyStatus.ACTIVE;
         return ResponseEntity.ok(
-                companyService.getAllCompanies(companyType, companyStatus, industryType, PageRequest.of(page, size))
+                companyService.getAllCompanies(companyType, effectiveStatus, industryType, PageRequest.of(Math.max(page, 0), safeSize))
         );
     }
 

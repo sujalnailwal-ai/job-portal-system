@@ -49,7 +49,9 @@ public class JobController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ){
-        return ResponseEntity.ok(jobService.getJobs(req, PageRequest.of(page, size)));
+        req.setJobStatus(com.example.domain.JobStatus.OPEN);
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        return ResponseEntity.ok(jobService.getJobs(req, PageRequest.of(Math.max(page, 0), safeSize)));
     }
 
     @GetMapping("/company/{companyId}")
@@ -58,7 +60,8 @@ public class JobController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ){
-        return ResponseEntity.ok(jobService.getJobsByCompany(companyId, PageRequest.of(page, size)));
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        return ResponseEntity.ok(jobService.getJobsByCompany(companyId, PageRequest.of(Math.max(page, 0), safeSize)));
     }
 
     @GetMapping("/admin")
@@ -73,7 +76,8 @@ public class JobController {
         if (!isAdmin) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Admin access required");
         }
-        return ResponseEntity.ok(jobService.getAllJobsAdmin(PageRequest.of(page, size)));
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        return ResponseEntity.ok(jobService.getAllJobsAdmin(PageRequest.of(Math.max(page, 0), safeSize)));
     }
 
 

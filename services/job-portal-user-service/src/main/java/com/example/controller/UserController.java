@@ -42,8 +42,16 @@ public class UserController {
 
     @GetMapping("/{userId}")
     public ResponseEntity<UserResponse> getUserById(
-            @PathVariable("userId") Long id
+            @PathVariable("userId") Long id,
+            @RequestHeader(value = "X-User-Id", required = false) Long requesterId,
+            @RequestHeader(value = "X-User-Role", required = false) String roles
     ) throws Exception{
+        boolean isAdmin = roles != null && Arrays.stream(roles.split(","))
+                .map(String::trim)
+                .anyMatch("ROLE_ADMIN"::equals);
+        if (!isAdmin && (requesterId == null || !requesterId.equals(id))) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Not authorized to view this user profile");
+        }
         UserResponse user = UserMapper.toDTO(userService.getUserById(id));
         return ResponseEntity.ok(user);
     }
@@ -55,7 +63,8 @@ public class UserController {
             @RequestParam(defaultValue = "10") int size
     ){
         requireAdmin(roles);
-        return ResponseEntity.ok(userService.getAllUsers(PageRequest.of(page, size)).map(UserMapper::toDTO));
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        return ResponseEntity.ok(userService.getAllUsers(PageRequest.of(Math.max(page, 0), safeSize)).map(UserMapper::toDTO));
     }
 
     @PatchMapping("/{userId}/suspend")

@@ -39,9 +39,15 @@ public class ResumeServiceImpl implements ResumeService {
     private final AwardService awardService;
 
 
+    private static final int MAX_ACTIVE_RESUMES_PER_CANDIDATE = 10;
+
     @Override
     @Transactional
     public ResumeResponse createResume(Long candidateId, CreateResumeRequest request) {
+        if (resumeRepository.findByCandidateIdAndIsActiveTrue(candidateId).size() >= MAX_ACTIVE_RESUMES_PER_CANDIDATE) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Maximum limit of " + MAX_ACTIVE_RESUMES_PER_CANDIDATE + " active resumes reached");
+        }
         if (Boolean.TRUE.equals(request.getIsDefault())){
             resumeRepository.findByCandidateIdAndIsDefaultTrue(candidateId)
                     .ifPresent(existing -> {

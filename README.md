@@ -1,6 +1,6 @@
 # Job Portal System
 
-**Full Stack AI-powered Job Portal** — a multi-module microservices system built with **Java 21** and **Spring Boot 4.2.0**.
+**Full Stack AI-powered Job Portal** — a multi-module microservices system built with **Java** and **Spring Boot**.
 
 Candidates can sign up, build and manage resumes (including personal info, summary, and work experience), while employers can create company profiles and post jobs. Jobseekers can search and filter jobs. All services communicate over HTTP and authenticate requests using JWT (with the `X-User-Id` header).
 

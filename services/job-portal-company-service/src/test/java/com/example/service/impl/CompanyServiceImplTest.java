@@ -2,6 +2,7 @@ package com.example.service.impl;
 
 import com.example.client.UserServiceClient;
 import com.example.domain.CompanyStatus;
+import com.example.domain.UserRole;
 import com.example.domain.UserStatus;
 import com.example.dto.request.CompanyRequest;
 import com.example.dto.response.CompanyResponse;
@@ -41,7 +42,7 @@ class CompanyServiceImplTest {
                 .build();
 
         when(userServiceClient.getActiveUserById(1L))
-                .thenReturn(UserResponse.builder().id(1L).userStatus(UserStatus.ACTIVE).build());
+                .thenReturn(UserResponse.builder().id(1L).userStatus(UserStatus.ACTIVE).userRole(UserRole.ROLE_EMPLOYER).build());
         when(companyRepository.existsByOwnerId(1L)).thenReturn(false);
         when(companyRepository.existsByName("Acme Corp")).thenReturn(false);
         when(companyRepository.existsBySlug("acme-corp")).thenReturn(false);

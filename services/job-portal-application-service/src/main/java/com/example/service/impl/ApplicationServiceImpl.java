@@ -19,6 +19,7 @@ import com.example.repository.ApplicationRepository;
 import com.example.repository.ApplicationSpecification;
 import com.example.service.ApplicationService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -91,7 +92,11 @@ public class ApplicationServiceImpl implements ApplicationService {
                         .orElse(AiShortListStatus.NOT_SCREENED))
                 .build();
 
-        return toResponse(applicationRepository.save(application));
+        try {
+            return toResponse(applicationRepository.save(application));
+        } catch (DataIntegrityViolationException ex) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "You have already applied for this job");
+        }
     }
 
     @Override

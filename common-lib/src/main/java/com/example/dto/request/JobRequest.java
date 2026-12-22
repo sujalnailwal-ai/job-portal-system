@@ -26,6 +26,7 @@ public class JobRequest {
     @NotBlank(message = "Job Description is Required")
     private String description;
 
+    @NotBlank(message = "Job Requirements are Required")
     private String requirements;
     private String responsibilities;
     private String benefits;

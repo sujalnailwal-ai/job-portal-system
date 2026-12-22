@@ -46,8 +46,7 @@ public class CompanyRequest {
 
     @NotNull(message = "Industry Type is required")
     private IndustryType industryType;
-
-    @NotNull(message = "Company Status is required")
+    
     private CompanyStatus companyStatus;
 
     private String registrationNumber;

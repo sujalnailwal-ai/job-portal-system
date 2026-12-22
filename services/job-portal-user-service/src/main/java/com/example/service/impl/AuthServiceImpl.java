@@ -18,16 +18,25 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
+
+    private static final int MAX_FAILED_ATTEMPTS = 5;
+    private static final long LOCKOUT_DURATION_SECONDS = 300;
+
+    private final Map<String, FailedAttempt> failedAttempts = new ConcurrentHashMap<>();
 
     private final JwtProvider jwtProvider;
     private final UserRepository userRepository;
@@ -36,7 +45,8 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public AuthResponse signup(SignupRequest req) throws Exception{
-        if(userRepository.existsByEmail(req.getEmail())){
+        String normalizedEmail = normalizeEmail(req.getEmail());
+        if(userRepository.existsByEmailIgnoreCase(normalizedEmail)){
             throw new ResponseStatusException(HttpStatus.CONFLICT, "User already exists");
         }
 
@@ -46,7 +56,7 @@ public class AuthServiceImpl implements AuthService {
 
         User user = User.builder()
                 .fullName(req.getFullName())
-                .email(req.getEmail())
+                .email(normalizedEmail)
                 .phone(req.getPhone())
                 .userRole(req.getRole())
                 .password(passwordEncoder.encode(req.getPassword()))
@@ -78,10 +88,11 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public AuthResponse login(LoginRequest req) throws Exception {
-        Authentication authentication = authenticate(req.getEmail(),req.getPassword());
+        String normalizedEmail = normalizeEmail(req.getEmail());
+        Authentication authentication = authenticate(normalizedEmail, req.getPassword());
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
-        User user = userRepository.findByEmail(req.getEmail());
+        User user = userRepository.findByEmailIgnoreCase(normalizedEmail);
         if (user == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found");
         }
@@ -90,7 +101,7 @@ public class AuthServiceImpl implements AuthService {
                     "Account is " + user.getUserStatus().name().toLowerCase());
         }
 
-        String jwt = jwtProvider.generateToken(authentication,user.getId());
+        String jwt = jwtProvider.generateToken(authentication, user.getId());
         user.setLastLogin(LocalDateTime.now());
 
         userRepository.save(user);
@@ -100,20 +111,59 @@ public class AuthServiceImpl implements AuthService {
         response.setMessage("Login Successfully");
         response.setJwt(jwt);
         response.setUser(UserMapper.toDTO(user));
-        
+
         return response;
 
     }
 
-    private Authentication authenticate(String email,String password) throws Exception{
+    private Authentication authenticate(String email, String password) throws Exception {
+        String key = normalizeEmail(email);
+        checkRateLimit(key);
 
-        UserDetails userDetails = customUserDetailsService.loadUserByUsername(email);
-
-        if(!passwordEncoder.matches(password, userDetails.getPassword())){
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid password");
+        UserDetails userDetails;
+        try {
+            userDetails = customUserDetailsService.loadUserByUsername(key);
+        } catch (UsernameNotFoundException ex) {
+            recordFailedAttempt(key);
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
         }
 
-        return new UsernamePasswordAuthenticationToken(userDetails,null,userDetails.getAuthorities());
+        if (!passwordEncoder.matches(password, userDetails.getPassword())) {
+            recordFailedAttempt(key);
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
+        }
 
+        failedAttempts.remove(key);
+        return new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
     }
+
+    private String normalizeEmail(String email) {
+        return email == null ? "" : email.trim().toLowerCase();
+    }
+
+    private void checkRateLimit(String key) {
+        FailedAttempt attempt = failedAttempts.get(key);
+        if (attempt != null && attempt.count >= MAX_FAILED_ATTEMPTS) {
+            long elapsedSeconds = Instant.now().getEpochSecond() - attempt.lastAttemptEpochSeconds;
+            if (elapsedSeconds < LOCKOUT_DURATION_SECONDS) {
+                throw new ResponseStatusException(
+                        HttpStatus.TOO_MANY_REQUESTS,
+                        "Too many failed login attempts. Please try again later."
+                );
+            }
+            failedAttempts.remove(key);
+        }
+    }
+
+    private void recordFailedAttempt(String key) {
+        long now = Instant.now().getEpochSecond();
+        failedAttempts.compute(key, (k, existing) -> {
+            if (existing == null || (now - existing.lastAttemptEpochSeconds) >= LOCKOUT_DURATION_SECONDS) {
+                return new FailedAttempt(1, now);
+            }
+            return new FailedAttempt(existing.count + 1, now);
+        });
+    }
+
+    private record FailedAttempt(int count, long lastAttemptEpochSeconds) {}
 }

@@ -36,7 +36,8 @@ public class SavedJobController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
-        return ResponseEntity.ok(savedJobService.getSavedJobs(candidateId, PageRequest.of(page, size)));
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        return ResponseEntity.ok(savedJobService.getSavedJobs(candidateId, PageRequest.of(Math.max(page, 0), safeSize)));
     }
 
     @GetMapping("/check/{jobId}")

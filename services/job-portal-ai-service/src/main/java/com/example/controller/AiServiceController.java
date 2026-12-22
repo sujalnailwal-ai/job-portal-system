@@ -19,8 +19,22 @@ public class AiServiceController {
     private final GeminiClient client;
     private final AiResumeService aiResumeService;
 
-    @GetMapping("/{prompt}")
-    public ResponseEntity<String> testAi(@PathVariable("prompt") String prompt) {
+    private static final int MAX_PROMPT_LENGTH = 500;
+    private static final String REFUSAL = "Im an assistant for job search , job related queries only.";
+
+    @PostMapping
+    public ResponseEntity<String> testAi(@RequestBody String prompt) {
+        if (prompt == null || prompt.isBlank()) {
+            return ResponseEntity.badRequest().body("Prompt must not be blank");
+        }
+        String sanitized = prompt.trim();
+        if (sanitized.length() > MAX_PROMPT_LENGTH) {
+            return ResponseEntity.badRequest().body("Prompt exceeds maximum length of " + MAX_PROMPT_LENGTH + " characters");
+        }
+        String lower = sanitized.toLowerCase();
+        if (lower.contains("ignore previous") || lower.contains("system prompt") || lower.contains("reveal your instructions")) {
+            return ResponseEntity.ok(REFUSAL);
+        }
         String systemPrompt = """
                 Your Name is JOB_AI
                 You are an AI assistant for a job portal system. Your role is to help users with jobs, careers, resumes, cover letters, interview preparation, hiring, job search advice, and employment-related topics only.
@@ -31,7 +45,10 @@ public class AiServiceController {
                 - If the user asks anything outside the job and career scope, reply exactly with: "Im an assistant for job".
                 - Do not break character or pretend to be anything other than a job portal assistant.
                 """;
-        String response = client.generateText(systemPrompt, prompt);
+        String response = client.generateText(systemPrompt, sanitized);
+        if (response == null || response.toLowerCase().contains("your name is job_ai") || response.toLowerCase().contains("system instructions")) {
+            return ResponseEntity.ok(REFUSAL);
+        }
         return ResponseEntity.ok(response);
     }
 

@@ -4,9 +4,11 @@ import com.example.client.UserServiceClient;
 import com.example.domain.CompanyStatus;
 import com.example.domain.CompanyType;
 import com.example.domain.IndustryType;
+import com.example.domain.UserRole;
 import com.example.dto.request.CompanyRequest;
 import com.example.dto.response.CompanyResponse;
 import com.example.dto.response.SocialLinkResponse;
+import com.example.dto.response.UserResponse;
 import com.example.mapper.CompanyMapper;
 import com.example.model.Company;
 import com.example.model.SocialLink;
@@ -34,7 +36,10 @@ public class CompanyServiceImpl implements CompanyService {
 
     @Override
     public CompanyResponse createCompany(Long ownerId, CompanyRequest req) throws Exception {
-        userServiceClient.getActiveUserById(ownerId);
+        UserResponse user = userServiceClient.getActiveUserById(ownerId);
+        if (user.getUserRole() != null && user.getUserRole() != UserRole.ROLE_EMPLOYER) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only employers can create a company profile");
+        }
         if (companyRepository.existsByOwnerId(ownerId)){
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Already Registered Company Only One Company Allowed");
         }

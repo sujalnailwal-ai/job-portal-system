@@ -26,8 +26,11 @@ public class UserServiceClient {
 
     public UserResponse getActiveUserById(Long userId) {
         try {
+            // Internal service-to-service call: include requester headers so user-service
+            // authorization allows the lookup (same-user check) when called outside the gateway.
             UserResponse user = restClient.get()
                     .uri("/api/user/{userId}", userId)
+                    .header("X-User-Id", String.valueOf(userId))
                     .retrieve()
                     .body(UserResponse.class);
             if (user == null) {

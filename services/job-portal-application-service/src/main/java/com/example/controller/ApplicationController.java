@@ -47,7 +47,8 @@ public class ApplicationController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
-        return ResponseEntity.ok(applicationService.getMyApplications(candidateId, PageRequest.of(page, size)));
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        return ResponseEntity.ok(applicationService.getMyApplications(candidateId, PageRequest.of(Math.max(page, 0), safeSize)));
     }
 
     @GetMapping("/company/{companyId}")
@@ -58,7 +59,8 @@ public class ApplicationController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
             ) {
-        return ResponseEntity.ok(applicationService.getApplicationsForCompany(companyId, employerId, req, PageRequest.of(page, size)));
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        return ResponseEntity.ok(applicationService.getApplicationsForCompany(companyId, employerId, req, PageRequest.of(Math.max(page, 0), safeSize)));
     }
 
     @GetMapping("/job/{jobId}")
@@ -68,7 +70,8 @@ public class ApplicationController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
-        return ResponseEntity.ok(applicationService.getApplicationsForJob(jobId, employerId, PageRequest.of(page, size)));
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        return ResponseEntity.ok(applicationService.getApplicationsForJob(jobId, employerId, PageRequest.of(Math.max(page, 0), safeSize)));
     }
 
     @PatchMapping("/{id}/status")

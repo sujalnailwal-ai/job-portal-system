@@ -18,11 +18,17 @@ import java.util.Set;
 public class JwtProvider {
 
     private final SecretKey secretKey;
+    private final long expirationMs;
 
     public JwtProvider(
-            @Value("${jwt.secret:${JWT_SECRET:dev-only-jwt-secret-change-in-production-32-bytes}}") String secret
+            @Value("${jwt.secret:${JWT_SECRET:dev-only-jwt-secret-change-in-production-32-bytes}") String secret,
+            @Value("${jwt.expiration-ms:3600000}") long expirationMs
     ) {
+        if (secret == null || secret.isBlank() || secret.getBytes(StandardCharsets.UTF_8).length < 32) {
+            throw new IllegalStateException("JWT_SECRET must be configured and at least 32 bytes long");
+        }
         this.secretKey = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+        this.expirationMs = expirationMs;
     }
 
     public String generateToken(Authentication authentication , Long userId){
@@ -30,7 +36,7 @@ public class JwtProvider {
         String roles = populateAuthorities(authorities);
         return Jwts.builder()
                 .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis()+864000000))
+                .expiration(new Date(System.currentTimeMillis() + expirationMs))
                 .claim("email",authentication.getName())
                 .claim("authorities",roles)
                 .claim("userId",userId)

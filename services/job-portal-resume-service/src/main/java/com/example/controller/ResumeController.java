@@ -4,6 +4,7 @@ import com.example.dto.PersonalInfoResponse;
 import com.example.dto.response.ApiResponse;
 import com.example.dto.response.ResumeResponse;
 import com.example.payload.CreateResumeRequest;
+import com.example.payload.UpdateResumeSummaryRequest;
 import com.example.service.ResumeService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -65,10 +66,16 @@ public class ResumeController {
     public ResponseEntity<ResumeResponse> updateSummary(
             @RequestHeader("X-User-Id") Long candidateId,
             @PathVariable("resumeId") Long resumeId,
-            @RequestParam String req
+            @RequestBody(required = false) @Valid UpdateResumeSummaryRequest req,
+            @RequestParam(value = "req", required = false) String summaryParam
     ) throws Exception {
-
-        return ResponseEntity.ok(resumeService.updateSummary(resumeId,candidateId,req));
+        String summary = (req != null && req.getSummary() != null && !req.getSummary().isBlank())
+                ? req.getSummary()
+                : summaryParam;
+        if (summary == null || summary.isBlank()) {
+            return ResponseEntity.badRequest().build();
+        }
+        return ResponseEntity.ok(resumeService.updateSummary(resumeId, candidateId, summary));
     }
 
 

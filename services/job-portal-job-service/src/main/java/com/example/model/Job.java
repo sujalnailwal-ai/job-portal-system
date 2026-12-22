@@ -75,7 +75,6 @@ public class Job {
     private ExperienceLevel experienceLevel;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
     private JobStatus jobStatus = JobStatus.DRAFT;
 
     private Integer openings= 1;

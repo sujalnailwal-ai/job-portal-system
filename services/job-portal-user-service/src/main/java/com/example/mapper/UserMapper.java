@@ -14,7 +14,7 @@ public class UserMapper {
         res.setCreatedAt(user.getCreatedAt());
         res.setEmail(user.getEmail());
         res.setLastLogin(user.getLastLogin());
-        res.setPhone(res.getPhone());
+        res.setPhone(user.getPhone());
         res.setProfileImage(user.getProfileImage());
         res.setUserRole(user.getUserRole());
         res.setUserStatus(user.getUserStatus());

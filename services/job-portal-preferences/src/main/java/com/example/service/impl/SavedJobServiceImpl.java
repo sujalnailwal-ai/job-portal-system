@@ -8,6 +8,7 @@ import com.example.payload.SaveJobRequest;
 import com.example.repository.SavedJobRepository;
 import com.example.service.SavedJobService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -45,7 +46,12 @@ public class SavedJobServiceImpl implements SavedJobService {
                 .jobId(req.getJobId())
                 .build();
 
-        return toResponse(repository.save(savedJob), job);
+        try {
+            return toResponse(repository.save(savedJob), job);
+        } catch (DataIntegrityViolationException ex) {
+            // Handles race condition when the same job is saved twice concurrently.
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Job already saved");
+        }
     }
 
     @Override
